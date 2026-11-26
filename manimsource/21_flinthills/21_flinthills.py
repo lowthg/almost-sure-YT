@@ -16,6 +16,7 @@ from common.wigner import *
 col_txt = ManimColor( r'#FFAC2B')
 col_pi = col_special * 0.5 + ORANGE * 0.5
 col_int = col_op
+col_a = col_num
 
 def rate_func_log(x):
     """
@@ -371,7 +372,7 @@ class SumSeries(IntroSum):
         total_old = total
 
         for n2, yscale2_2, xticks2_arr, run_time, rate_func, yticks2_1_arr, yticks2_2_arr in [
-            (20, yscale1_2, list(range(2,22,2)), 2, mh.rate_func_quad(0,0.25), None, None),
+            (20, yscale1_2, list(range(2,22,2)), 4, mh.rate_func_quad(0.15,0.15), None, None),
             (30, yscale1_2, list(range(2, 32, 2)), 2, mh.rate_func_quad(0.2, 0.25), [1, 2, 3, 4], None),
             (100, yscale1_2, list(range(10, 102, 10)), 2, mh.rate_func_quad(0.2, 0.25), None, None),
             (200, yscale1_2, list(range(20, 202, 20)), math.log(2)*4, mh.rate_func_quad(0.2,0.2), None, None),
@@ -481,6 +482,20 @@ class SumSeries(IntroSum):
                       *([FadeOut(xticks1[0][1])] if n2 == 100_000 else []),
                       valtrack.animate.set_value(1.),
                       run_time=run_time, rate_func=rate_func)
+
+            if n2 == 380:
+                self.wait(0.1)
+                self.play(FadeOut(eq2))
+                self.wait(0.1)
+                self.play(FadeIn(eq2))
+                self.wait(0.1)
+                eq4 = MathTex(r'4.81', color=RED, font_size=60).next_to(eq2, UR).shift(DOWN*0.5)
+                arr1 = Arrow(eq4.get_corner(DR), ax1.c2p(0.82, 4.81 * yscale2_1),
+                             color=RED, stroke_width=8, buff=0.1)
+                VGroup(arr1, eq4).shift(RIGHT*0.8)
+                self.play(FadeIn(eq4, arr1))
+                self.wait(0.1)
+                self.play(FadeOut(eq4, arr1))
 
             xticks1_arr = xticks2_arr.copy()
             xticks_old = xticks2
@@ -1153,12 +1168,12 @@ class IntegrateSum(RandomSum):
         eq1, eq2 = self.do_anim(final_eq=True)
         eq3 = MathTex(r'=', r'\sum_{n=1}^\infty', r'\mathbb E\left[', r'\frac1{\max(n^3U^2,1)}', r'\right]')
         eq4 = MathTex(r'=', r'\sum_{n=1}^\infty', r'\int_0^1', r'\frac{du}{\max(n^3u^2,1)}')
-        eq5 = MathTex(r'\int_0^{n^{-3/2}}', r'\frac{du}{1}', r'+', r'\int_{n^{-3/2}}^1', r'\frac{du}{n^3u^2}')
-        eq6 = MathTex(r'n^{-3/2}', r'-', r'\left[', r'\frac1{n^3u}', r'\right]_{n^{-3/2}}^1')
-        eq7 = MathTex(r'n^{-3/2}', r'+', r'\frac1{n^{3/2}}', r'-', r'\frac1{n^3}')
-        eq8 = MathTex(r'\le', r'\sum_{n=1}^\infty', r'\frac2{n^{3/2}}')
-        eq9 = MathTex(r'\le', r'\sum_{n=1}^\infty', r'\frac2{n^{3/2}}', r'<', r'\infty')
-        eq10 = MathTex(r'\le', r'\sum_{n=1}^\infty', r'\frac2{n^{3/2}}', r'=2\zeta(', r'{\scriptstyle\frac32}', r')', r'<', r'\infty')
+        eq5 = MathTex(r'\int_0^{n^{-\frac32}}', r'\frac{du}{1}', r'+', r'\int_{n^{-\frac32}}^1', r'\frac{du}{n^3u^2}')
+        eq6 = MathTex(r'n^{-\frac32}', r'-', r'\left[', r'\frac1{n^3u}', r'\right]_{n^{-\frac32}}^1')
+        eq7 = MathTex(r'n^{-\frac32}', r'+', r'\frac1{n^{\frac32}}', r'-', r'\frac1{n^3}')
+        eq8 = MathTex(r'\le', r'\sum_{n=1}^\infty', r'\frac2{n^{\frac32}}')
+        eq9 = MathTex(r'\le', r'\sum_{n=1}^\infty', r'\frac2{n^{\frac32}}', r'<', r'\infty')
+        eq10 = MathTex(r'\le', r'\sum_{n=1}^\infty', r'\frac2{n^{\frac32}}', r'=2\zeta(', r'{\scriptstyle\frac32}', r')', r'<', r'\infty')
         mh.font_size_sub(eq10, 4, 70)
         eq10[4].move_to(eq10[5][0], coor_mask=UP)
 
@@ -1261,34 +1276,439 @@ class IntegrateSum(RandomSum):
         self.wait(0.1)
         self.play(mh.rtransform(eq9[:3], eq10[:3], eq9[3:], eq10[6:]),
                   Succession(Wait(0.3), FadeIn(eq10[3:6])))
-        # self.play(mh.rtransform(eq3[:2], eq4[:2], eq3[2], eq4[3], eq3[-1], eq4[-1], eq3[3][:6], eq4[4][:6],
-        #                         eq3[3][1].copy(), eq4[2][1], eq3[3][8:11], eq4[4][6:9],
-        #                         eq3[3][-1], eq4[4][-1], eq3[3][6].copy(), eq4[4][-4], eq3[3][7].copy(), eq4[4][-2]),
-        #           FadeOut(eq3[3][-2], shift=mh.diff(eq3[3][-2], eq4[4][-4])*RIGHT),
-        #           mh.rtransform(eq3[3][6:8], eq4[2][2:], path_arc=-80*DEGREES),
-        #           mh.rtransform(eq3[3][0].copy(), eq4[2][0], path_arc=80*DEGREES),
-        #           FadeIn(eq4[4][-3].set_color(col_op), shift=mh.diff(eq3[3][7], eq4[4][-2])),
-        #           run_time=1.7
-        #           )
-        # self.wait(0.1)
-        # self.play(mh.rtransform(eq4[:4], eq5[:4], eq4[4][:7], eq5[4][:7], eq4[4][7], eq5[4][-1],
-        #                         eq4[4][8:12], eq5[4][7:11], eq4[-1], eq5[-1], eq4[4][-1], eq5[4][-2],
-        #                         eq4[4][7].copy(), eq5[4][-3]),
-        #           FadeIn(eq5[4][-4].set_color(col_op)),)
-        # self.wait(0.1)
-        # self.play(mh.rtransform(eq5[:3], eq6[:3], eq5[4][1:6], eq6[4][2:7], eq5[4][7:], eq6[4][8:]),
-        #           mh.fade_replace(eq5[3], eq6[3], coor_mask=RIGHT),
-        #           mh.fade_replace(eq5[4][0], eq6[4][:2], coor_mask=RIGHT),
-        #           FadeOut(eq5[-1]),
-        #           mh.stretch_replace(eq5[4][6], eq6[4][7]),)
-        # self.wait(0.1)
-        # # split up integral in eq6 into two integrals in eq7
-        # eq6_ = eq6[3:].copy()
-        # self.play(mh.rtransform(eq6_[0][0], eq7[0][0], eq6_[0][-1], eq7[0][-1],
-        #                         eq6_[1][:3], eq7[1][:3], eq6_[1][9:14], eq7[0][1:6],
-        #                         eq6_[1][9:12].copy(), eq7[1][3:]),)
+
+        # complete and repeat with a,b
+
+        eq11 = MathTex(r'\sum_{n=1}^\infty', r'\frac1{n^3U_n^2}', r'<', r'\infty', font_size=70)
+        eq12 = MathTex(r'\sum_{n=1}^\infty', r'\frac1{n^aU_n^b}', font_size=70)
+        eq13 = MathTex(r'\sum_{n=1}^\infty', r'\mathbb E\left[', r'\min\left(', r'\frac1{n^aU_n^b}', r',1\right)', r'\right]').set_z_index(1)
+        eq14 = MathTex(r'=', r'\sum_{n=1}^\infty', r'\int_0^1', r'\frac{du}{\max(n^au^b,1)}')
+        eq15 = MathTex(r'\int_0^{n^{-\frac ab}}', r'\frac{du}{1}', r'+', r'\int_{n^{-\frac ab}}^1', r'\frac{du}{n^au^b}')
+        eq16 = MathTex(r'n^{-\frac ab}', r'-', r'\left[', r'\frac1{(b-1)n^au^{b-1}}', r'\right]_{n^{-\frac ab}}^1')
+        eq17 = MathTex(r'n^{-\frac ab}', r'+', r'\frac1{(b-1)n^{\frac ab}}', r'-', r'\cdots')
+        eq18 = MathTex(r'\le', r'\sum_{n=1}^\infty', r'\frac b{(b-1)n^{\frac ab}}')
+        # eq19 = MathTex(r'\le', r'\sum_{n=1}^\infty', r'\frac b{(b-1)n^{\frac ab}}', r'=\frac b{b-1}\zeta(', r'{\scriptstyle\frac ab}', r')', r'<', r'\infty')
+        eq20 = MathTex(r'\le', r'\frac b{b-1}\zeta(', r'{\scriptstyle\frac ab}', r')', r'<', r'\infty')
+        mh.font_size_sub(eq20, 2, 70)
+        eq20[2].move_to(eq20[3][0], coor_mask=UP)
+        eq21 = MathTex(r'\sum_{n=1}^\infty', r'\frac1{n^aU_n^b}', r'<', r'\infty', font_size=70)
+
+        eq11.next_to(eq10, DOWN, buff=0.6, coor_mask=UP).shift(LEFT)
+        mh.align_sub(eq12, eq12[0], eq11[0])
+        mh.align_sub(eq13, eq13[0], eq1[0])
+        mh.align_sub(eq14, eq14[1], eq10[1])
+        mh.align_sub(eq15, eq15[0][0], eq5[0][0])
+        eq15.move_to(eq14[2:], coor_mask=RIGHT)
+        mh.align_sub(eq16, eq16[1], eq15[2])
+        mh.align_sub(eq16, eq16[0], eq15[:2], coor_mask=RIGHT).shift(LEFT*0.5)
+        mh.align_sub(eq17, eq17[0], eq16[0])
+        mh.align_sub(eq18, eq18[1], eq14[1])
+        # mh.align_sub(eq19, eq19[1], eq14[1])
+        mh.align_sub(eq20, eq20[0], eq18[0])
+        eq21.move_to(eq11)
+
+        col_a = YELLOW
+        VGroup(eq12[1][3], eq12[1][5]).set_color(col_a)
+        mh.copy_colors_eq(eq4, eq14)
+
+        eq1_ = eq1.copy()
+        rect2 = SurroundingRectangle(eq11, buff=0.2, stroke_width=6, stroke_opacity=1, fill_opacity=0, stroke_color=RED,
+                                     corner_radius=0.15)
+        self.play(mh.rtransform(eq1_[0], eq11[0], eq1_[3], eq11[1], eq10[-2:].copy(), eq11[-2:]),
+                  Succession(Wait(1), FadeIn(rect2)),
+                  run_time=1.8)
+
+        txt2 = Tex(r'\sf almost surely', font_size=70, color=col_txt)
+        txt2.next_to(rect2, RIGHT, buff=0.5)
+        self.wait(0.1)
+        self.play(FadeIn(txt2))
+        self.wait(0.1)
+        circ1 = mh.circle_eq(VGroup(eq11[1][3], eq11[1][5]), scale=0.5).set_z_index(20)
+        self.play(Create(circ1, rate_func=linear, run_time=0.8))
+        self.wait(0.1)
+        self.play(mh.rtransform(eq11[0], eq12[0], eq11[1][:3], eq12[1][:3], eq11[1][4], eq12[1][4], eq11[1][6], eq12[1][6]),
+                  FadeOut(eq11[1][3], eq11[1][5]),
+                  FadeIn(eq12[1][3], eq12[1][5])
+                  )
+        self.wait(0.1)
+        self.play(mh.rtransform(eq1[:3], eq13[:3], eq1[3][:3], eq13[3][:3], eq1[3][4::2], eq13[3][4::2], eq1[4:], eq13[4:]),
+                  FadeOut(eq1[3][3], eq1[3][5]),
+                  mh.rtransform(eq12[1][:], eq13[3][:]),
+                  FadeOut(txt2, rect2, eq12[0], eq11[-2:]),
+                  FadeOut(circ1, shift=mh.diff(eq12[1], eq13[3])),
+                  run_time=1.7
+                  )
+        self.wait(0.1)
+        eq_ = eq13.copy()
+        self.play(mh.stretch_replace(eq10[0], eq14[0]),
+                  FadeOut(eq10[1:]),
+                  mh.fade_replace(eq_[1], eq14[2]),
+                  mh.fade_replace(eq_[3][0], eq14[3][:2]),
+                  mh.rtransform(eq_[0], eq14[1], eq_[3][1], eq14[3][2], eq_[2][0], eq14[3][3],
+                                eq_[3][2:4], eq14[3][7:9], eq_[3][5], eq14[3][10],
+                                eq_[4][:], eq14[3][11:]),
+                  mh.fade_replace(eq_[2][1], eq14[3][4]),
+                  mh.fade_replace(eq_[2][2], eq14[3][5]),
+                  mh.stretch_replace(eq_[2][-1], eq14[3][6]),
+                  mh.stretch_replace(eq_[3][4], eq14[3][9]),
+                  run_time=1.7)
+        self.wait(0.1)
+        eq4_ = eq14[2:].copy()
+        eq5_ = eq14[2:].copy()
+        eq5 = eq15
+        self.play(AnimationGroup(mh.rtransform(eq4_[0][0], eq5[0][0], eq4_[0][-1], eq5[0][-1], eq4_[1][:3], eq5[1][:3],
+                                eq4_[1][-2], eq5[1][-1], eq4_[1][7], eq5[0][1], eq4_[1][8], eq5[0][3],
+                                eq4_[1][10], eq5[0][5]),
+                  FadeIn(eq5[0][2].set_color(col_op), shift=mh.diff(eq4_[1][8], eq5[0][3])),
+                  FadeIn(eq5[0][4].set_color(col_op), shift=mh.diff(eq4_[1][10], eq5[0][5])),
+                  mh.rtransform(eq5_[0][:2], eq5[3][:2], eq5_[1][:3], eq5[4][:3], eq5_[1][7:11].copy(), eq5[4][3:],
+                                eq5_[1][7], eq5[3][2], eq5_[1][8], eq5[3][4], eq5_[1][10], eq5[3][6]),
+                  FadeIn(eq5[3][3].set_color(col_op), shift=mh.diff(eq5_[1][8], eq5[3][4])),
+                    FadeIn(eq5[3][5].set_color(col_op), shift=mh.diff(eq5_[1][10], eq5[3][6])),
+                  run_time=1.6),
+                  Succession(Wait(0.7), FadeIn(eq5[2])))
+
+        self.wait(0.1)
+        eq6 = eq16
+        eq6[3][-1].set_color(col_num)
+        eq6[3][5].set_color(col_num)
+        self.play(mh.rtransform(eq5[0][1:-1], eq6[0][:]),
+                  FadeOut(eq5[0][0], eq5[0][-1], eq5[1]),
+                  run_time=1.4)
+        self.play(AnimationGroup(mh.fade_replace(eq5[2], eq6[1]),
+                  mh.fade_replace(eq5[3][0], eq6[2], coor_mask=RIGHT),
+                  mh.rtransform(eq5[3][1], eq6[-1][1], path_arc=-45*DEGREES),
+                  mh.rtransform(eq5[3][2:], eq6[-1][2:], path_arc=45*DEGREES),
+                  mh.fade_replace(eq5[4][:2], eq6[3][0].set_color(col_num), coor_mask=RIGHT),
+                  mh.rtransform(eq5[4][2], eq6[3][1], eq5[4][3:], eq6[3][7:11]),
+                  # FadeOut(eq5[4][-1], shift=mh.diff(eq5[4][-2], eq6[3][-1])),
+                  FadeIn(eq6[-1][0], shift=(eq5[4][2].get_right() - eq6[3].get_right())*LEFT),
+                  mh.stretch_replace(eq5[4][-1].copy(), eq6[3][3]),
+                  run_time=1.6),
+                  Succession(Wait(0.7), FadeIn(eq6[3][11:], eq6[3][2], eq6[3][4:7])),
+                  )
+        self.wait(0.1)
+        self.play(AnimationGroup(mh.rtransform(eq16[0], eq17[0], eq16[1], eq17[3]),
+                  mh.rtransform(eq16[3][:8], eq17[2][:8]),
+                  mh.fade_replace(eq16[1].copy(), eq17[1]),
+                  FadeOut(eq16[3][9], target_position=eq17[2][7]),
+                  FadeOut(eq16[3][-2:], shift=mh.diff(eq16[3][-1], eq17[2][8:10])*RIGHT),
+                  mh.rtransform(eq16[-1][-5], eq17[2][7], eq16[-1][-3:], eq17[2][8:11]),
+                  FadeOut(eq16[-1][-4], shift=mh.diff(eq16[-1][-3:], eq17[2][8:11])),
+                                 FadeIn(eq17[-1], shift=mh.diff(eq16[1], eq17[-2])),
+                                 run_time=1.6),
+                  FadeOut(eq16[2], eq16[4][:2], eq16[3][8], eq16[3][10]),
+                  )
+        self.wait(0.1)
+        eqab = MathTex(r'a', r'>', r'b', r'>', r'1', font_size=70)
+        eqab[::2].set_color(col_a)
+        eqab[-1].set_color(col_num)
+        eqab.move_to(eq13[0][1]).to_edge(RIGHT, buff=2)
+        rect3 = SurroundingRectangle(eqab, buff=0.2, stroke_width=6, stroke_opacity=1, fill_opacity=0, stroke_color=RED, corner_radius=0.15)
+        eq18[2].move_to(eq14[2:], coor_mask=RIGHT)
+        self.play(AnimationGroup(mh.stretch_replace(eq14[0], eq18[0]),
+                  mh.rtransform(eq14[1], eq18[1], eq17[2][1:], eq18[2][1:]),
+                  mh.rtransform(eq17[0][0], eq18[2][7], eq17[0][2:], eq18[2][8:]),
+                  mh.fade_replace(eq17[2][0], eq18[2][0].set_color(col_a)),
+                  FadeOut(eq17[0][1], shift=mh.diff(eq17[0][2], eq18[2][8])),
+                  FadeOut(eq14[2:]),
+                                 FadeOut(eq17[1], eq17[3:]), FadeIn(eqab, rect3),
+                  run_time=1.8),)
+        # self.play(mh.rtransform(eq18[:3], eq19[:3]))
+        self.wait(0.1)
+        eq19 = eq18
+        eq20[1][-2].set_color(col_psi)
+        self.play(AnimationGroup(mh.rtransform(eq19[0], eq20[0], eq19[2][:2], eq20[1][:2],
+                                eq19[2][3:6], eq20[1][2:5]),
+                  mh.rtransform(eq19[2][-3:], eq20[2][:]),
+                  FadeOut(eq19[2][2], eq19[2][6], shift=mh.diff(eq19[2][3], eq20[1][2])),
+                  FadeOut(eq19[2][-4], shift=mh.diff(eq19[2][-3], eq20[2][0])),
+                                 run_time=1.7),
+                  Succession(Wait(1), FadeIn(eq20[1][-2:], eq20[3])),
+                  FadeOut(eq19[1]))
+        self.wait(0.1)
+        eq20[5].set_color(col_special)
+        self.play(FadeIn(eq20[4:]))
+        self.wait(0.1)
+
+        eq1_ = eq13.copy()
+        rect2 = SurroundingRectangle(eq21, buff=0.2, stroke_width=6, stroke_opacity=1, fill_opacity=0, stroke_color=RED,
+                                     corner_radius=0.15)
+        txt2 = Tex(r'\sf almost surely', font_size=70, color=col_txt)
+        txt2.next_to(rect2, RIGHT, buff=0.5)
+        self.play(mh.rtransform(eq1_[0], eq21[0], eq1_[3], eq21[1], eq20[-2:].copy(), eq21[-2:]),
+                  Succession(Wait(1), FadeIn(rect2, txt2)),
+                  run_time=1.8)
+
 
         self.wait(1)
+
+class IntegrateSumGeneral(IntroSum):
+    bgcol = BLACK
+
+    def construct(self):
+        template = TexTemplate()
+        template.add_to_preamble(r'\usepackage{xcolor}')
+
+        def colored(tex, color):
+            return r'\textcolor[HTML]{' + ManimColor(color).to_hex()[1:] + '}{' + tex + '}'
+
+        a = colored('a', col_a)
+        b = colored('b', col_a)
+        n = colored('n', col_x)
+        u = colored('u', col_p)
+        U = colored('U', col_p)
+        one = colored('1', col_num)
+        infinity = colored(r'\infty', col_special)
+        summation = colored(r'\sum', col_special) + '_{' + n + '=' + one + '}^{' + infinity + '}'
+        integral = colored(r'\int', col_int)
+        maximum = colored(r'\max', col_op)
+        minimum = colored(r'\min', col_op)
+        expectation = colored(r'\mathbb E', col_txt2)
+        zeta = colored(r'\zeta', col_psi)
+
+        ratio = r'\frac{' + a + '}{' + b + '}'
+        b_minus_one = b + '-' + one
+        cutoff = n + '^{-' + ratio + '}'
+        n_power = n + '^{' + a + '}'
+        u_power = u + '^{' + b + '}'
+        denominator = n_power + u_power
+        coefficient = r'\frac{' + b + '}{' + b_minus_one + '}'
+        bound_term = coefficient + r'\frac{' + one + '}{' + n + '^{' + ratio + '}}'
+
+        def equation(*tex, font_size=60):
+            result = MathTex(*tex, tex_template=template, font_size=font_size, stroke_width=1.5)
+            if result.width > config.frame_width - 1.6:
+                result.scale_to_fit_width(config.frame_width - 1.6)
+            return result
+
+        eq1 = equation(summation + expectation + r'\!\left[' + minimum
+                       + r'\left(\frac{' + one + '}{' + n_power + U + '_{' + n + '}^{' + b
+                       + '}},' + one + r'\right)\right]')
+        condition = equation(a + '>' + b + '>' + one, font_size=40)
+        eq2 = equation('=' + summation + expectation + r'\!\left[' + minimum
+                       + r'\left(\frac{' + one + '}{' + n_power + U + '_{' + n + '}^{' + b
+                       + '}},' + one + r'\right)\right]')
+        eq3 = equation('=' + summation + expectation + r'\!\left[\frac{' + one + '}{'
+                       + maximum + r'\left(' + n_power + U + '^{' + b + '},'
+                       + one + r'\right)}\right]')
+        eq4 = equation('=' + summation, integral + '_{' + colored('0', col_num) + '}^{' + one + '}'
+                       + r'\frac{d' + u + '}{' + maximum + r'\left('
+                       + denominator + ',' + one + r'\right)}')
+        eq5 = equation(integral + '_{' + colored('0', col_num) + '}^{' + cutoff
+                       + r'}\frac{d' + u + '}{' + one + '}+'
+                       + integral + '_{' + cutoff + '}^{' + one + r'}\frac{d' + u + '}{'
+                       + denominator + '}')
+        eq6 = equation(cutoff + r'-\left[\frac{' + one + '}{(' + b_minus_one + ')' + n_power
+                       + u + '^{' + b_minus_one + r'}}\right]_{' + cutoff + '}^{' + one + '}')
+        eq7 = equation(cutoff + r'+\frac{' + one + '}{(' + b_minus_one + ')' + n + '^{' + ratio
+                       + r'}}-\frac{' + one + '}{(' + b_minus_one + ')' + n_power + '}')
+        eq8 = equation(r'\le ' + summation + bound_term)
+        eq9 = equation(r'\le ' + summation + bound_term + '=' + coefficient
+                       + zeta + r'\!\left(' + ratio + r'\right)<' + infinity)
+
+        eq1.to_corner(UL, buff=0.8)
+        condition.to_corner(UR, buff=0.8)
+        eq2.next_to(eq1, DOWN, buff=0.4).to_edge(RIGHT, buff=2)
+        for eq in (eq3, eq4):
+            eq.move_to(eq2, aligned_edge=RIGHT)
+        eq5.next_to(eq4, DOWN, buff=0.7).to_edge(RIGHT, buff=1)
+        for eq in (eq6, eq7):
+            eq.move_to(eq5, aligned_edge=RIGHT)
+        for eq in (eq8, eq9):
+            eq.move_to(eq4, aligned_edge=RIGHT)
+
+        self.add(eq1, eq2, condition)
+        self.play(ReplacementTransform(eq2, eq3), run_time=1.5)
+        self.wait(0.1)
+        self.play(ReplacementTransform(eq3, eq4), run_time=1.5)
+        self.wait(0.1)
+        box = SurroundingRectangle(eq4[1], stroke_width=6, stroke_opacity=1, stroke_color=RED,
+                                   fill_opacity=0, buff=0.05, corner_radius=0.15).flip(UP)
+        self.play(Create(box, rate_func=linear), run_time=0.8)
+        self.play(ReplacementTransform(eq4[1].copy(), eq5), run_time=1.6)
+        self.wait(0.1)
+        self.play(ReplacementTransform(eq5, eq6), run_time=1.6)
+        self.wait(0.1)
+        self.play(ReplacementTransform(eq6, eq7), run_time=1.7)
+        self.wait(0.1)
+        self.play(ReplacementTransform(eq4, eq8), FadeOut(eq7, box), run_time=1.8)
+        self.wait(0.1)
+        self.play(ReplacementTransform(eq8, eq9), run_time=1.5)
+        self.wait(1)
+
+class SumIrrational(IntroSum):
+    def construct(self):
+        MathTex.set_default(font_size=80, stroke_width=1.5)
+        eq1 = MathTex(r'\pi', r'\not=', r'\frac nm')
+        eq2 = MathTex(r'm\pi', r'\not=', r'n')
+        eq3 = MathTex(r'n', r'\not=', r'm\pi')
+
+        mh.rtransform.copy_colors = True
+        VGroup(eq1[0]).set_color(col_pi)
+        VGroup(eq1[2]).set_color(col_x)
+        VGroup(eq1[2][1]).set_color(col_op)
+
+        mh.align_sub(eq2, eq2[1], eq1[1], coor_mask=UP)
+        mh.align_sub(eq3, eq3[1], eq2[1], coor_mask=UP)
+
+        gp = VGroup(eq1, eq2, eq3).set_z_index(1)
+        box = SurroundingRectangle(gp, stroke_width=6, stroke_opacity=1, stroke_color=RED,
+                                   fill_opacity=0.8, fill_color=BLACK, buff=0.15, corner_radius=0.15)
+
+        eq1 = mh.eq_shadow(eq1)
+        eq2 = mh.eq_shadow(eq2)
+        eq3 = mh.eq_shadow(eq3)
+
+        self.add(eq1, box)
+        self.play(AnimationGroup(mh.rtransform(eq1[0][0], eq2[0][1], eq1[1], eq2[1], eq1[2][0], eq2[2][0]),
+                  mh.rtransform(eq1[2][2], eq2[0][0], path_arc=-PI/4),
+                                 run_time=1.5),
+                  FadeOut(eq1[2][1]))
+        self.wait(0.1)
+        self.play(mh.rtransform(eq2[0], eq3[2], eq2[2], eq3[0], path_arc=-PI/4),
+                  mh.rtransform(eq2[1], eq3[1]))
+
+        self.wait()
+
+class Sum227(IntroSum):
+    def construct(self):
+        MathTex.set_default(font_size=80, stroke_width=1.5)
+        eq1 = MathTex(r'\pi', r'\approx', r'\frac{22}{7}')
+        eq2 = MathTex(r'7\pi', r'\approx', r'22')
+        eq3 = MathTex(r'22-7\pi', r'=', r'0.00885\cdots')
+        eq4 = MathTex(r'\sin(', r'22-7\pi', r')', r'=', r'0.00885\ldots')
+        eq5 = MathTex(r'\frac1{\sin^222}', r'=', r'12\;760.5\cdots')
+
+
+        print(22-7*PI)
+        print(math.sin(22-7*PI))
+
+        mh.rtransform.copy_colors = True
+        VGroup(eq1[0]).set_color(col_pi)
+        VGroup(eq1[2], eq5[0][0]).set_color(col_num)
+        VGroup(eq1[2][2], eq5[0][1]).set_color(col_op)
+        VGroup(eq4[0][:3]).set_color(col_trig)
+        eq2.shift(UP*0.2)
+        mh.align_sub(eq3, eq3[1], eq2[1]).shift(RIGHT*0.5)
+        mh.align_sub(eq3, eq3[0][-1], eq2[0][-1], coor_mask=UP)
+        mh.align_sub(eq4, eq4[3], eq3[1]).align_to(eq3, LEFT)
+        mh.align_sub(eq5, eq5[1], eq4[3])
+
+        self.add(eq1)
+        self.play(AnimationGroup(mh.rtransform(eq1[0][0], eq2[0][1], eq1[1], eq2[1], eq1[2][:2], eq2[2][:2]),
+                                mh.rtransform(eq1[2][-1], eq2[0][0], path_arc=-PI/4),
+                                 run_time=1.5),
+                  FadeOut(eq1[2][2]))
+        self.wait(0.1)
+        self.play(AnimationGroup(mh.rtransform(eq2[0][:], eq3[0][-2:]),
+                                 mh.rtransform(eq2[2][:], eq3[0][:2], path_arc=-PI/4),
+                  mh.fade_replace(eq2[1], eq3[1]),
+                                 run_time=1.4),
+                  Succession(Wait(0.7), FadeIn(eq3[0][2], eq3[2].set_color(col_num)))
+                  )
+        self.wait(0.1)
+        self.play(mh.rtransform(eq3[0], eq4[1], eq3[1:], eq4[3:]),
+                  Succession(Wait(0.5), FadeIn(eq4[0], eq4[2])))
+        self.wait(0.1)
+        self.play(FadeOut(eq4[1][2:]))
+        self.play(AnimationGroup(
+            mh.rtransform(eq4[0][:3], eq5[0][2:5], eq4[1][:2], eq5[0][-2:], eq4[3], eq5[1],
+                          eq4[-1][-3:], eq5[2][-3:]),
+            FadeOut(eq4[0][3], shift=mh.diff(eq4[0][2], eq5[0][4])),
+            FadeOut(eq4[2], target_position=eq5[0][-1].get_right()),
+            FadeIn(eq5[0][5].set_color(col_num), shift=mh.diff(eq4[0][2], eq5[0][4])),
+            FadeOut(eq4[-1][:-3]),
+            FadeIn(eq5[2][:-3].set_color(col_num)),
+            run_time=1.5
+        ),
+        Succession(Wait(0.5), FadeIn(eq5[0][0], eq5[0][1])))
+
+        self.wait()
+
+class Sum355(IntroSum):
+    def construct(self):
+        print(r'355/113 =', 355/113)
+        print(r'pi      = ', PI)
+        MathTex.set_default(font_size=80, stroke_width=1.5)
+        eq0 = MathTex(r'n', r'=', r'355')
+        eq1 = MathTex(r'\pi', r'\approx', r'\frac{355}{113}', r'=', r'3.1415929\cdots')
+        eq2 = MathTex(r'\pi', r'=', r'3.1415926\cdots')
+        eq3 = MathTex(r'355', r'\approx', r'113\pi')
+        eq4 = MathTex(r'355', r'-', r'113\pi', r'=', r'0.00003\cdots')
+        eq5 = MathTex(r'\sin(', r'355', r')', r'=', r'0.00003\cdots')
+        eq6 = MathTex(r'\frac1{\sin^2(355)}', r'\approx', r'1\,100\,494\,953')
+
+        mh.rtransform.copy_colors = True
+        VGroup(eq1[0], eq2[0]).set_color(col_pi)
+        VGroup(eq1[2], eq1[4], eq2[2], eq0[2], eq4[4], eq6[0][0], eq6[0][5], eq6[2]).set_color(col_num)
+        VGroup(eq1[2][3]).set_color(col_op)
+        VGroup(eq0[0]).set_color(col_x)
+        VGroup(eq5[0][:3]).set_color(col_trig)
+
+        eq0 = mh.eq_shadow(eq0)
+        eq1 = mh.eq_shadow(eq1)
+        eq2 = mh.eq_shadow(eq2)
+        eq3 = mh.eq_shadow(eq3)
+        eq4 = mh.eq_shadow(eq4)
+        eq5 = mh.eq_shadow(eq5)
+        eq6 = mh.eq_shadow(eq6)
+
+        eq0.shift(DOWN).to_edge(RIGHT, buff=0.4).shift(mh.pos(UR)*2*[-334/1920, 64/1080, 0])
+        eq1.shift(mh.pos(UR) * [468/1920, 304/1080, 0] * 2)
+        eq1_ = eq1.copy().shift(LEFT)
+        mh.align_sub(eq2, eq2[1], eq1_[3])
+        eq2.next_to(eq1, DOWN, buff=0.2, coor_mask=UP)
+        mh.align_sub(eq3, eq3[1], eq1_[1]).align_to(eq1_, LEFT).shift(RIGHT*0.2)
+        mh.align_sub(eq4, eq4[0], eq3[0]).to_edge(RIGHT, buff=0.2)
+        # mh.align_sub(eq5, eq5[-2], eq4[-2]).to_edge(RIGHT, buff=1)
+        mh.align_sub(eq6, eq6[1], eq4[-2]).to_edge(RIGHT, buff=0.4)
+        mh.align_sub(eq5, eq5[-2], eq6[-2])
+
+        self.add(eq0)
+        self.play(AnimationGroup(mh.rtransform(eq0[2][:], eq1[2][:3]),
+                  mh.fade_replace(eq0[1], eq1[1]),
+                  mh.fade_replace(eq0[0], eq1[0]),
+                                 run_time=1.3),
+                  Succession(Wait(0.6), FadeIn(eq1[2][3:]))
+                  )
+        self.wait(0.1)
+        # self.add(eq1[:3])
+        self.play(mh.rtransform(eq1[:3], eq1_[:3]),
+                  Succession(Wait(0.5), FadeIn(eq1_[3:])))
+        self.wait(0.1)
+        self.play(FadeIn(eq2))
+
+        rect1 = SurroundingRectangle(eq1_[-1][:8] + eq2[-1][:8], stroke_width=6, stroke_opacity=1, stroke_color=RED,
+                                     fill_opacity=0, buff=0.1, corner_radius=0.15).set_z_index(6).shift(LEFT*0.03)
+
+        gp1 = eq1_[-1][8:] + eq2[2][8:]
+
+        self.play(FadeIn(rect1), gp1.animate.set_opacity(0.6))
+        self.wait(0.1)
+        self.play(FadeOut(rect1, eq2, eq1_[3:], eq1_[2][3]),
+                  AnimationGroup(
+                  mh.rtransform(eq1_[1], eq3[1], eq1_[2][:3], eq3[0][:], eq1_[2][-3:], eq3[2][:3]),
+                      mh.rtransform(eq1_[0][0], eq3[2][3], path_arc=60*DEGREES),
+                  run_time=1.4))
+        self.wait(0.1)
+        self.play(mh.rtransform(eq3[0], eq4[0], eq3[2], eq4[2]),
+                  mh.fade_replace(eq3[1], eq4[3]),
+                  FadeIn(eq4[1], eq4[4]))
+        self.wait(0.1)
+        self.play(FadeOut(eq4[1:3]),
+                  mh.rtransform(eq4[0], eq5[1], eq4[3:], eq5[3:]),
+                  Succession(Wait(0.5), FadeIn(eq5[0], eq5[2])),)
+        self.wait(0.1)
+        self.play(mh.rtransform(eq5[0][:3], eq6[0][2:5], eq5[0][3], eq6[0][6],
+                                eq5[1][:], eq6[0][7:10], eq5[2][0], eq6[0][10]),
+                  FadeIn(eq6[0][5], shift=mh.diff(eq5[0][2], eq6[0][5])),
+                  FadeOut(eq5[-1], eq5[3]),
+                  FadeIn(eq6[-1], eq6[1]),
+                  Succession(Wait(0.3), FadeIn(eq6[0][:2])),
+                  )
+        self.wait()
+
 
 if __name__ == "__main__":
     n = 1_000_000
