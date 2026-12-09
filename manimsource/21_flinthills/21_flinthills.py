@@ -4,10 +4,6 @@ import numpy as np
 from manim import *
 import sys
 from manim import ManimColor
-from matplotlib.pyplot import yscale, xscale
-from scipy.special import expi
-
-import mpmath as mp
 
 sys.path.append('../../')
 import manimhelper as mh
@@ -962,7 +958,7 @@ class Equidistribution(IntroSum):
         dx = ax.c2p(x, 0) - ax.c2p(0, 0)
 
         # animate writing the multiples of x above each dot, and moving the line segment and dot to the next position
-        eqxs = [MathTex(r'x')] + [MathTex(r'{}x'.format(i), color=col_num) for i in range(1, nx)]
+        eqxs = [MathTex(r'x').set_z_index(1)] + [MathTex(r'{}x'.format(i), color=col_num).set_z_index(1) for i in range(1, nx)]
         for i in range(nx):
             mh.align_sub(eqxs[i], eqxs[i][0][-1].set_color(col_p), ax.c2p((i+1)*x, 0), UP, buff=0.3)
 
@@ -981,7 +977,7 @@ class Equidistribution(IntroSum):
                   FadeIn(eqxs[-1], run_time=0.5))
         self.remove(seg, eqx, dot)
 
-        # draw numberline above the existing numberline, aligned to the left
+        # draw numberline above the existing numberline
         ax2 = Axes(x_range=[0, 1], x_length=xstep[0]*3, y_length=0.1, y_range=[0, 1], axis_config={
             'stroke_width': 6, 'color': WHITE, 'include_ticks': False, 'include_tip': False}).set_z_index(1)
         ax2.shift(ax.c2p(0, 0) - ax2.c2p(0, 0) + UP * 2.75).move_to(ORIGIN, coor_mask=RIGHT)
@@ -1021,9 +1017,13 @@ class Equidistribution(IntroSum):
             anims.append(ReplacementTransform(VGroup(*dots_line[i0:i1]).copy(), VGroup(*dots2[i0:i1])))
             anims2.append(Succession(Wait(i*0.5), AnimationGroup(*anims, run_time=1.5)))
 
-        box2 = Rectangle(width=config.frame_width, height=config.frame_height, stroke_width=0, stroke_opacity=0, fill_color=BLACK, fill_opacity=1)
-        self.play(FadeOut(*eqxs[1:]), *anims2,
-                  FadeIn(eq4, box2))
+        box2 = Rectangle(width=config.frame_width, height=config.frame_height, stroke_width=0, stroke_opacity=0,
+                         fill_color=BLACK, fill_opacity=1)
+        self.play(FadeOut(*eqxs[1:]),
+                  *anims2,
+                  FadeIn(eq4),
+                  FadeIn(box2, rate_func=linear),
+                  )
         self.remove(box1)
         self.wait(0.1)
         op = [1] * (nx+1) + list(np.linspace(1, 0.5, ndots - nx))
@@ -1092,10 +1092,11 @@ class Equidistribution(IntroSum):
         self.add(bendy[:2])
 
         xval = ValueTracker(x)
+        center = bendy[0].get_center()
 
         def get_obj():
             x0 = xval.get_value()
-            center = bendy[0].get_center()
+
             eqx.next_to(ax.c2p(x0, 0), UP, buff=0.3)
             eqx2 = eqx.copy().next_to(ax2.c2p(x0, 0), UP, buff=0.3)
             eqx3 = eqx.copy().move_to(center + (r+0.4)*(math.cos(x0*TAU)*DOWN + math.sin(x0*TAU)*RIGHT))
@@ -1128,14 +1129,31 @@ class Equidistribution(IntroSum):
         box = SurroundingRectangle(VGroup(eq1, eq2, eq3[-1][-1]), stroke_width=4, stroke_color=YELLOW,
                                    fill_color=GREY*0.4, fill_opacity=1, buff=0.25, corner_radius=0.2)
 
+        # x = 1/4
         self.play(xval.animate.set_value(0.25), FadeIn(eq1, box), run_time=2)
         self.wait(0.1)
+        # x = 2/5
         self.play(xval.animate.set_value(0.4),
                   mh.rtransform(eq1[2][1], eq2[2][1]),
                   mh.fade_replace(eq1[2][0], eq2[2][0]),
                   mh.fade_replace(eq1[2][2], eq2[2][2]),
                   run_time=1.5)
+        obj.clear_updaters()
         self.wait(0.1)
+
+        # create a blue dot at position x on the circle
+        dot2 = Dot(center + (r+0.)*(math.cos(xval.get_value()*TAU)*DOWN + math.sin(xval.get_value()*TAU)*RIGHT),
+                   color=BLUE, radius=0.2).set_z_index(10)
+        self.play(FadeIn(dot2))
+        self.wait(0.1)
+        for _ in range(11):
+            self.play(Rotate(dot2, angle=TAU*0.4, about_point=center))
+        self.play(Transform(dot2, dot2.copy().rotate(angle=TAU*0.4, about_point=center).set_opacity(0), path_arc=TAU*0.4))
+        self.wait(0.1)
+        self.remove(obj)
+        obj = always_redraw(get_obj)
+        self.add(obj)
+
         self.play(xval.animate.set_value(1/math.sqrt(2)),
                   mh.rtransform(eq2[2][1], eq3[2][1]),
                   mh.fade_replace(eq2[2][0], eq3[2][0]),
@@ -1145,6 +1163,7 @@ class Equidistribution(IntroSum):
         obj.clear_updaters()
         self.wait(0.1)
 
+        # uniform distribution of fractional parts of nx
         eq5 = MathTex(r'\{nx\}', r'\sim', r'{\sf uniform\ on\ }', r'[0,1]', font_size=60).set_z_index(10)
         eq5[0][::3].set_color(col_op)
         eq5[0][1].set_color(col_x)
@@ -1159,15 +1178,16 @@ class Equidistribution(IntroSum):
         line1 = Line(eq4_1[0][6].get_bottom()+DOWN*0.1, circ.get_top()+UP*0.1, stroke_width=8, color=YELLOW).set_z_index(30)
         self.play(Create(circ, rate_func=linear, run_time=0.6),
                   Succession(Wait(0.15),FadeIn(eq4_1, line1)))
+        self.wait(0.1)
+        self.play(FadeOut(circ, line1, eq4_1))
 
         eq6 = MathTex(r'f(', r'\{nx\}', r')', font_size=60).set_z_index(10)
         eq6[0][0].set_color(col_psi)
         mh.align_sub(eq6, eq6[1], eq5[0]).move_to(ax2.x_axis, coor_mask=RIGHT)
 
         self.wait(0.1)
-        self.play(FadeOut(eq4_1, line1, eq5[1:]),
+        self.play(FadeOut(eq5[1:]),
                   mh.rtransform(eq5[0], eq6[1], run_time=1., copy_colors=True),
-                  FadeOut(circ, shift=mh.diff(eq5[0], eq6[1])),
                   Succession(Wait(0.5), FadeIn(eq6[0], eq6[2])),)
 
         eq7 = MathTex(r'\frac1N', r'\sum_{n=1}^N', r'f(', r'\{nx\}', r')', r'\to',
@@ -1810,7 +1830,7 @@ class Sum227(IntroSum):
         eq1 = MathTex(r'\pi', r'\approx', r'\frac{22}{7}')
         eq2 = MathTex(r'7\pi', r'\approx', r'22')
         eq3 = MathTex(r'22-7\pi', r'=', r'0.00885\cdots')
-        eq4 = MathTex(r'\sin(', r'22-7\pi', r')', r'=', r'0.00885\ldots')
+        eq4 = MathTex(r'\sin(', r'22-7\pi', r')', r'=', r'0.00885\cdots')
         eq5 = MathTex(r'\frac1{\sin^222}', r'=', r'12\;760.5\cdots')
 
 

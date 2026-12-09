@@ -1206,8 +1206,25 @@ class IrrationalityGeneral(Irrationality):
 
         print('top', eqQ.get_top())
 
+        self.wait(0.1)
+        pos = -5.19172448e-02 * RIGHT +  -7.90768807e-01 * UP
+        box2.set_opacity(0.6)
+        txt2_1 = Tex(r'\sf almost', r' all ', r'$u$', color=col_txt, font_size=70).set_z_index(50)
+        mh.align_sub(txt2_1, txt2_1[:2], pos)
+        txt2_1[2].set_color(col_p)
+        self.add(txt2_1)
+        self.wait(0.1)
+        self.play(mh.rtransform(txt2_1[:2], txt2[:], run_time=1.4),
+                  FadeOut(txt2_1[2]))
 
-        self.wait(4.5)
+        self.wait(0.1)
+        eqpi = MathTex(r'\pi?', font_size=70, color=col_pi).set_z_index(20)
+        eqpi[0][1].set_color(RED)
+        eqpi.next_to(ax.n2p(3.5), UP, buff=0.6)
+        self.play(xpos.animate(rate_func=smooth, run_time=1).set_value(3.5),
+                  Succession(Wait(0.5), FadeIn(eqpi)))
+
+        self.wait(1.9)
 
 class Champernowne(Irrationality):
     bgcolor = GREY
@@ -1236,7 +1253,6 @@ class Champernowne(Irrationality):
         self.play(mh.rtransform(eq2, eq2_1))
         self.wait(0.1)
         self.play(FadeIn(eq1[0], eq1[1], eq1[2][:2]))
-        self.wait(0.1)
         self.wait()
 
 class IrrationalityAA(Irrationality):
@@ -1252,19 +1268,34 @@ class IrrationalityAA(Irrationality):
         eq5 = MathTex(r'\{U\}', r'{\sf\ uniform\ on\ }', r'[0,1]')
         eq6 = MathTex(r'\{2U\}', r'{\sf\ uniform\ on\ }', r'[0,1]')
         eq7 = MathTex(r'\{3U\}', r'{\sf\ uniform\ on\ }', r'[0,1]')
-        eq8 = MathTex(r'\frac1{\{U\}^b}', r'+', r'\frac1{2^a\{2U\}^b}', r'+', r'\frac1{3^a\{3U\}^b}', r'+', r'\cdots')
-        eq9 = MathTex(r'\sum_{n=1}^{\infty}', r'\frac1{n^a\{nU\}^b}')
-        eq10 = MathTex(r'\sum_{n=1}^{\infty}', r'\frac1{n^a\{nU\}^b}', r'<', r'\infty')
+        eq11 = MathTex(r'd(U)', r'{\sf\ uniform\ on\ }', r'[0,1/2]')
+        eq12 = MathTex(r'd(2U)', r'{\sf\ uniform\ on\ }', r'[0,1/2]')
+        eq13 = MathTex(r'd(3U)', r'{\sf\ uniform\ on\ }', r'[0,1/2]')
+        eq8 = MathTex(r'\frac1{d(U)^b}', r'+', r'\frac1{2^a d(2U)^b}', r'+', r'\frac1{3^a d(3U)^b}', r'+', r'\cdots')
+        eq9 = MathTex(r'\sum_{n=1}^{\infty}', r'\frac1{n^ad(nU)^b}')
+        eq10 = MathTex(r'\sum_{n=1}^{\infty}', r'\frac1{n^ad(nU)^b}', r'<', r'\infty')
+        txt1 = Tex(r'\sf almost surely', color=col_txt, font_size=70)
+        eq14 = MathTex(r'\sum_{n=1}^{\infty}', r'\frac1{n^ad(nu)^b}', r'<', r'\infty')
+        txt2 = Tex(r'\sf almost all ', r'$u$', color=col_txt, font_size=70)
+        eq15 = MathTex(r'n^ad(nu)^b', r'<', r'1')
+        txt3 = Tex(r'\sf finitely often', color=col_txt, font_size=70)
+        eq16 = MathTex(r'n^a\left\lvert nu-m\right\rvert^b', r'<', r'1')
+        eq17 = MathTex(r'\left\lvert nu-m\right\rvert', r'<', r'\frac1{n^{\frac ab} }')
+        eq18 = MathTex(r'\left\lvert u-\frac mn\right\rvert', r'<', r'\frac1{n^{\frac ab+1} }')
+        i = 3
+        eq18 = VGroup(eq18[0][:i], eq18[0][i:-i], eq18[0][-i:], *eq18[1:])
+        eq19 = MathTex(r'\frac1{n^r}')
 
         mh.rtransform.copy_colors = True
-        VGroup(eq1[0]).set_color(col_p)
+        VGroup(eq1[0], txt2[1]).set_color(col_p)
         VGroup(eq1[1]).set_color(col_txt)
         VGroup(eq1[2][1::2], eq8[0][0], eq8[2][0], eq8[4][0],
-               eq8[2][2], eq8[4][2], eq9[0][-1]).set_color(col_num)
-        VGroup(eq8[0][1], eq8[2][1], eq8[4][1], eq9[0][1]).set_color(col_op)
+               eq8[2][2], eq8[4][2], eq9[0][-1], eq11[2][5], eq12[2][5], eq13[2][5], eq1[2][0]).set_color(col_num)
+        VGroup(eq8[0][1], eq8[2][1], eq8[4][1], eq9[0][1],
+               eq11[2][4], eq12[2][4], eq13[2][4]).set_color(col_op)
         VGroup(eq8[0][-1], eq8[2][-1], eq8[4][-1], eq8[2][3], eq8[4][3]).set_color(col_irr)
         VGroup(eq9[0][0], eq10[-1]).set_color(col_special)
-        VGroup(eq9[0][2], eq9[1][2], eq9[1][5]).set_color(col_x)
+        VGroup(eq9[0][2], eq9[1][2], eq9[1][5], eq16[0][-3]).set_color(col_x)
 
         center = UP*0.9
 
@@ -1281,9 +1312,25 @@ class IrrationalityAA(Irrationality):
         mh.align_sub(eq5, eq5[1], gp3[0][1])
         mh.align_sub(eq6, eq6[1], gp3[1][1])
         mh.align_sub(eq7, eq7[1], gp3[2][1])
+        mh.align_sub(eq11, eq11[1], gp3[0][1])
+        mh.align_sub(eq12, eq12[1], gp3[1][1])
+        mh.align_sub(eq13, eq13[1], gp3[2][1])
         eq8.move_to(center)
         eq9.move_to(center)
-        eq10.move_to(center)
+        eq10.move_to(center).shift(LEFT*1)
+        txt1.next_to(eq10, DOWN, buff=0.3).align_to(eq10, RIGHT)
+        mh.align_sub(eq14, eq14[2], eq10[2], coor_mask=UP).shift(LEFT*1.1)
+        mh.align_sub(txt2, txt2[0][0], txt1[0][0])
+        mh.align_sub(eq15, eq15[1], eq14[2])
+        txt3.next_to(eq15[-1][-1], RIGHT, buff=0.4)
+        mh.align_sub(eq16, eq16[1], eq15[1])
+        mh.align_sub(eq17, eq17[1], eq16[1]).align_to(eq16, RIGHT)
+        mh.align_sub(eq18, eq18[3], eq17[1]).align_to(eq17, RIGHT)
+        mh.align_sub(eq19, eq19[0][1], eq18[4][1])
+        eq19[0][-1].move_to(eq18[4][-5:], coor_mask=RIGHT).set_color(col_irr)
+        # VGroup(eq15, txt3).move_to(RIGHT*0.3, coor_mask=RIGHT)
+
+        # mh.align_sub()
 
         # self.add(Line(bottom+LEFT*4,bottom+RIGHT*4))
 
@@ -1327,32 +1374,190 @@ class IrrationalityAA(Irrationality):
                   Succession(Wait(1.3), FadeIn(eq7[0][::3].set_color(col_op))),
                   )
 
+        self.play(mh.rtransform(
+            eq5[0][1], eq11[0][2], eq6[0][1:3], eq12[0][2:4], eq7[0][1:3], eq13[0][2:4],
+            eq5[1], eq11[1], eq6[1], eq12[1], eq7[1], eq13[1],
+            eq5[2][:4], eq11[2][:4], eq6[2][:4], eq12[2][:4], eq7[2][:4], eq13[2][:4],
+            eq5[2][-1], eq11[2][-1], eq6[2][-1], eq12[2][-1], eq7[2][-1], eq13[2][-1]),
+                  mh.stretch_replace(eq5[0][0], eq11[0][1], eq6[0][0], eq12[0][1], eq7[0][0], eq13[0][1],
+                                     eq5[0][-1], eq11[0][-1], eq6[0][-1], eq12[0][-1], eq7[0][-1], eq13[0][-1]),
+            FadeIn(VGroup(eq11[0][0], eq12[0][0], eq13[0][0]).set_color(col_op)),
+        Succession(Wait(0.3), FadeIn(eq11[2][3:-1], eq12[2][3:-1], eq13[2][3:-1])))
+
         self.wait(0.1)
-        self.play(FadeOut(eq5[1:], eq6[1:], eq7[1:], eq4),
-                  mh.rtransform(eq5[0][:], eq8[0][2:-1], eq6[0][:], eq8[2][4:-1],
-                                eq7[0][:], eq8[4][4:-1], run_time=2),
+        self.play(FadeOut(eq11[1:], eq12[1:], eq13[1:], eq4),
+                  mh.rtransform(eq11[0][:], eq8[0][2:-1], eq12[0][:], eq8[2][4:-1],
+                                eq13[0][:], eq8[4][4:-1], run_time=2),
                   Succession(Wait(1.5), FadeIn(eq8[1], eq8[3], eq8[5:],
                                                eq8[0][:2], eq8[0][-1],
                                                eq8[2][:4], eq8[2][-1],
                                                eq8[4][:4], eq8[4][-1])),)
+
         self.wait(0.1)
-        eq9_1 = eq9[1][2].set_color(col_x).copy()
-        eq9_2 = eq9[1][5].set_color(col_x).copy()
+        eq9_1 = eq9[1][2:4].copy()
+        eq9_2 = eq9[1][6].set_color(col_x).copy()
         self.play(AnimationGroup(
-            mh.rtransform(eq8[0][:2], eq9[1][:2], eq8[0][2], eq9[1][4], eq8[0][3:], eq9[1][6:]),
-            mh.rtransform(eq8[2][:2], eq9[1][:2], eq8[2][3:5], eq9[1][3:5], eq8[2][-3:], eq9[1][-3:]),
-            mh.rtransform(eq8[4][:2], eq9[1][:2], eq8[4][3:5], eq9[1][3:5], eq8[4][-3:], eq9[1][-3:]),
-            mh.fade_replace(eq8[2][2], eq9[1][2]),
-            mh.fade_replace(eq8[4][2], eq9_1),
-            mh.fade_replace(eq8[2][5], eq9[1][5]),
-            mh.fade_replace(eq8[4][5], eq9_2),
+            mh.rtransform(eq8[0][:2], eq9[1][:2], eq8[0][2:4], eq9[1][4:6], eq8[0][4:], eq9[1][7:]),
+            mh.rtransform(eq8[2][:2], eq9[1][:2], eq8[2][3:6], eq9[1][3:6], eq8[2][-3:], eq9[1][-3:]),
+            mh.rtransform(eq8[4][:2], eq9[1][:2], eq8[4][3:6], eq9[1][3:6], eq8[4][-3:], eq9[1][-3:]),
+            mh.fade_replace(eq8[2][2], eq9[1][2], coor_mask=RIGHT),
+            mh.fade_replace(eq8[4][2:4], eq9_1, coor_mask=RIGHT),
+            mh.fade_replace(eq8[2][6], eq9[1][6], coor_mask=RIGHT),
+            mh.fade_replace(eq8[4][6], eq9_2, coor_mask=RIGHT),
             run_time=1.7),
             FadeOut(eq8[1::2], eq8[-1]),
             Succession(Wait(1), FadeIn(eq9[0]))
                   )
         self.remove(eq9_1, eq9_2)
+
         self.wait(0.1)
         self.play(mh.rtransform(eq9[:], eq10[:-2]),
                   Succession(Wait(0.3), FadeIn(eq10[-2:])))
+        self.play(FadeIn(txt1))
+
+        eqab = MathTex(r'a', r'>', r'b', r'>', r'1', font_size=70)
+        eqab[::2].set_color(col_irr)
+        eqab[-1].set_color(col_num)
+
+        eqab.move_to(eq13[0][1]).to_edge(RIGHT, buff=1.5).to_edge(UP, buff=1)
+        rect3 = SurroundingRectangle(eqab, buff=0.2, stroke_width=6, stroke_opacity=1, fill_opacity=0, stroke_color=RED, corner_radius=0.15)
+
+        self.wait(0.1)
+        self.play(FadeIn(eqab, rect3))
+        self.wait(0.1)
+        self.play(mh.rtransform(eq10[0], eq14[0], eq10[2:], eq14[2:],
+                                eq10[1][:-3], eq14[1][:-3], eq10[1][-2:], eq14[1][-2:],
+                                txt1[0][:6], txt2[0][:6]),
+                  FadeOut(txt1[0][6:]),
+                  FadeIn(txt2[0][6:], txt2[1]),
+                  mh.stretch_replace(eq10[1][-3], eq14[1][-3], copy_colors=True),)
+        self.wait(0.1)
+        self.play(FadeOut(eq14[0], eq14[1][:2]),
+                  mh.rtransform(eq14[1][2:], eq15[0][:], eq14[2], eq15[1]),
+                  mh.fade_replace(eq14[3], eq15[2].set_color(col_num), coor_mask=RIGHT),
+                  FadeIn(txt3))
+        self.wait(0.1)
+        self.play(mh.rtransform(eq15[0][:2], eq16[0][:2], eq15[0][4:6], eq16[0][3:5],
+                                eq15[0][7], eq16[0][8], eq15[1:], eq16[1:]),
+                  FadeOut(eq15[0][2], shift=mh.diff(eq15[0][3], eq16[0][2])),
+                  mh.stretch_replace(eq15[0][3], eq16[0][2].set_color(col_op)),
+                  mh.stretch_replace(eq15[0][6], eq16[0][7].set_color(col_op)),
+                  Succession(Wait(0.3), FadeIn(eq16[0][5:7]))
+                  )
+        self.wait(0.1)
+        self.play(AnimationGroup(mh.rtransform(eq16[0][2:8], eq17[0][:],
+                                eq16[2][0], eq17[2][0], eq16[1], eq17[1],
+                                ),
+                  mh.stretch_replace(eq16[0][-1], eq17[2][-1], copy_colors=True),
+                                 mh.rtransform(eq16[0][0], eq17[2][2], path_arc=45*DEGREES),
+                  mh.stretch_replace(eq16[0][1], eq17[2][3], path_arc=45*DEGREES, copy_colors=True),
+                                 run_time=1.5),
+                  Succession(Wait(0.7), FadeIn(eq17[2][1].set_color(col_op), eq17[2][-2].set_color(col_op))))
+        self.wait(0.1)
+        eq18[-1][-1].set_color(col_num)
+        self.play(AnimationGroup(
+            mh.stretch_replace(eq17[0][0], eq18[0].set_color(col_op),
+                                     eq17[0][-1], eq18[2].set_color(col_op)),
+                  mh.rtransform(eq17[0][2:5], eq18[1][:3], eq17[0][1], eq18[1][-1],
+                                eq17[1], eq18[3], eq17[2][:6], eq18[4][:6]),
+                  mh.rtransform(eq17[0][1].copy(), eq18[4][2], path_arc=45*DEGREES),
+            run_time=1.7),
+                  Succession(Wait(0.9), FadeIn(eq18[1][-2].set_color(col_op), eq18[-1][-2:])))
+
+        eqr = MathTex(r'r', r'>', r'2', font_size=70).move_to(eqab)
+        eqr[0].set_color(col_irr)
+        eqr[2].set_color(col_num)
+        self.wait(0.1)
+        self.play(FadeOut(eq18[-1][-5:], eqab), FadeIn(eq19[-1][-1], eqr))
+        self.wait(0.1)
+        print('almost all', txt2[0].get_center())
+        txt2.set_opacity(0)
+
+        self.wait(2)
+
+class IrrationalityPiHistory(Irrationality):
+    bgcolor = GREY
+    def construct(self):
+        MathTex.set_default(stroke_width=1.5, font_size=40)
+        history_table = [
+            [ Tex(r'1953'), Tex(r'Mahler'), MathTex(r'\mu(\pi) < 30') ],
+            [ Tex(r'1974'), Tex('Mignotte'), MathTex(r'\mu(\pi) < 20') ],
+            [ Tex(r'1982'), Tex(r'Chudnovsky'), MathTex(r'\mu(\pi) \le 19.8899944\cdots') ],
+            [ Tex(r'1991'), Tex(r'Hata'), MathTex(r'\mu(\pi) < 13.398')],
+            [ Tex(r'1993'), Tex(r'Hata'), MathTex(r'\mu(\pi) \le 8.016045\cdots')],
+            [ Tex(r'2008'), Tex(r'Salikhov'), MathTex(r'\mu(\pi) \le 7.606308\cdots')],
+            [ Tex(r'2019'), Tex(r'Zeilberger,\\ ', r'Zudilin'), MathTex(r'\mu(\pi) \le 7.103205334137\cdots')],
+            [ Tex(r'2026\\ ', r'Sep'), Tex(r'Bai'), MathTex(r'\mu(\pi) < 7.101862832357')],
+            [ Tex(r'2026\\ ', r'Oct'), Tex(r'OpenAI'), MathTex(r'\mu(\pi) = 2')],
+
+            # [ Tex(r'1968'), Tex(r'M. Mignotte'), MathTex(r'\mu(\pi) \leq 20') ],
+            # [ Tex(r'1976'), Tex(r'M. Mignotte'), MathTex(r'\mu(\pi) \leq 15') ],
+            # [ Tex(r'1988'), Tex(r'M. Hata'), MathTex(r'\mu(\pi) \leq 13.41782') ],
+            # [ Tex(r'1996'), Tex(r'M. Hata'), MathTex(r'\mu(\pi) \leq 12.9229') ],
+            # [ Tex(r'2008'), Tex(r'M. Hata'), MathTex(r'\mu(\pi) \leq 11.86') ],
+            # [ Tex(r'2019'), Tex(r'M. Hata'), MathTex(r'\mu(\pi) \leq 7.103205334137\dots')
+        ]
+        tl = mh.pos(UP*0.95+LEFT*0.95)
+
+        for i in range(len(history_table)):
+            row = history_table[i]
+            for _ in row[1]: _.to_edge(LEFT)
+
+        w = [max(*[row[j].width for row in history_table])+0.2 for j in range(3)]
+
+        x=(0, 0.4, 0.6)
+        box = Rectangle(stroke_width=0, stroke_opacity=0, fill_color=BLACK,
+                        fill_opacity=1, width=config.frame_width * x[2], height=config.frame_height)
+        box.to_edge(LEFT, buff=0)
+        x_op = np.linspace(x[0], x[2], 101)
+        x_op = np.clip((x[2] - x_op) / (x[2] - x[1]), 0, 1)
+        # x_op = np.sqrt(1-(1-x_op)**2)
+        opacity=map(mh.rate_func_quad(0.2, 0), x_op)
+        box.set_sheen_direction(RIGHT)
+        box.set_fill(opacity=opacity)
+
+        pos_row = tl
+        gp = VGroup()
+        for i in range(len(history_table)):
+            row = history_table[i]
+            row[0][0].set_color(col_num)
+            row[2][0][0].set_color(col_irr)
+            row[2][0][2].set_color(col_pi)
+            row[2][0][5:].set_color(col_num)
+            row[0].set_color(col_x)
+            row[1].set_color(col_txt)
+            h0 = max(*[row[j].height for j in range(3)]) + 0.2
+            pos_row += h0 * DOWN
+            row[0].next_to(pos_row, RIGHT, buff=0).set_z_index(1)
+            row[1].next_to(pos_row+w[0]*RIGHT, RIGHT, buff=0).set_z_index(1)
+            row[2].next_to(pos_row+(w[0]+w[1])*RIGHT, RIGHT, buff=0)
+            # if len(row[0]) > 0: row[0][1:].shift(RIGHT*0.1)
+            for j in range(3):
+                row[j] = mh.eq_shadow(row[j], bg_stroke_width=6)
+            gp += VGroup(*row)
+        gp.move_to(ORIGIN, coor_mask=UP)
+
+        anims = []
+        self.wait(0.1)
+        for i, row in enumerate(gp[:]):
+            eq_ = row.copy().scale(1.6)
+            eq_[2].next_to(eq_[1], RIGHT, buff=0.5)
+            if len(eq_[0]) > 1:
+                eq_[0][1].next_to(eq_[0][0], LEFT, buff=0.2)
+                mh.align_sub(eq_[0], eq_[0][0][0], eq_[1][0][0], coor_mask=UP, aligned_edge=DOWN)
+            eq_.to_edge(DOWN, buff=0.7).next_to(mh.pos(RIGHT), buff=-0.1, coor_mask=RIGHT)
+            anims.append(eq_.animate(rate_func=mh.rate_func_quad(0,0.4)).move_to(ORIGIN, coor_mask=RIGHT))
+            self.play(*anims)
+            self.wait(0.1)
+
+            anims = [mh.rtransform(eq_, row, run_time=1.)]
+            if i == 0:
+                anims.append(FadeIn(box))
+            if i == len(gp)-2:
+                self.play(*anims)
+                self.wait(0.1)
+                anims = []
+
+        # for i in range(1, len(gp)):
 
         self.wait()
