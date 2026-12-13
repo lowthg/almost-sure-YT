@@ -984,3 +984,268 @@ class ConvergencedSep(ConvergenceFH):
         eq1[-1][-1].set_color(RED)
 
         self.add(eq1)
+
+class ConvergenceFI(ConvergenceFH):
+    bgcolor = GREY
+    def construct(self):
+        MathTex.set_default(font_size=80, stroke_width=1.5)
+        txt1 = Tex(r'{\bf\sf Fundamental Inequality}', r' $\lvert n\rvert\ge1$', r'\sf\ for any nonzero integer ',
+                   r'$n$', font_size=70).set_z_index(2)
+        txt1[1:].next_to(txt1[0], DOWN, buff=0.3)
+        txt1[0].set_color(col_txt).set_stroke(width=3)
+
+        VGroup(txt1[-1], txt1[1][1]).set_color(col_x)
+        VGroup(txt1[1][-1]).set_color(col_num)
+        VGroup(txt1[2], txt1[1][3]).set_color(WHITE*0.8)
+        txt1[1][:3:2].set_color(col_op)
+        box1 = SurroundingRectangle(txt1, stroke_width=8, stroke_opacity=1, fill_opacity=0.6, stroke_color=RED,
+                                    fill_color=BLACK, buff=0.4, corner_radius=0.2).set_z_index(1)
+        VGroup(box1, txt1).move_to(ORIGIN).to_edge(DOWN, buff=0.6)
+        self.add(box1, txt1)
+
+
+class SqrtTwo(ConvergenceFH):
+    bgcolor = GREY
+    def construct(self):
+        eq1 = MathTex(r'\sqrt{2}', font_size=240, stroke_width=4)
+        eq1[0][:-1].set_color(col_op)
+        eq1[0][-1].set_color(col_num)
+        eq1.height = 2.4
+        eq1.move_to(DOWN * config.frame_height / 4)
+        eq1 = mh.eq_shadow(eq1, bg_stroke_width=14)
+        target = eq1.get_center()
+        eq1.shift(LEFT * (config.frame_x_radius + eq1.width / 2 + 0.2))
+        self.add(eq1)
+        self.play(eq1.animate.move_to(target + RIGHT * 0.38),
+                  rate_func=mh.rate_func_quad(0.1, 0.45), run_time=0.6)
+        self.play(eq1.animate.move_to(target), run_time=0.27)
+        self.wait(1)
+
+        # Rational approximation
+        frac = r'\frac{p}{q}'
+        root = r'\sqrt{2}'
+
+        def colour_terms(fraction, op, radical):
+            fraction[0].set_color(col_x)
+            fraction[1].set_color(col_op)
+            fraction[2].set_color(col_x)
+            op.set_color(WHITE)
+            radical[:-1].set_color(col_op)
+            radical[-1].set_color(col_num)
+
+        eq2 = MathTex(frac, r'\approx', root, font_size=120, stroke_width=2)
+        eq3 = MathTex(root, '-', frac, font_size=120, stroke_width=2)
+        colour_terms(*eq2)
+        colour_terms(eq3[2], eq3[1], eq3[0])
+        for eq in (eq2, eq3):
+            eq.move_to(target)
+
+        eq2 = mh.eq_shadow(eq2, bg_stroke_width=10)
+        eq3 = mh.eq_shadow(eq3, bg_stroke_width=10)
+        self.play(
+            mh.rtransform(eq1[0], eq2[2], run_time=1.2),
+            Succession(Wait(0.4), FadeIn(eq2[:2], run_time=0.8))
+        )
+        self.wait(0.1)
+
+        # Exchange the terms, passing the radical above the fraction.
+        def swap_term(source, dest, height):
+            start = source.copy()
+
+            def move_term(mob, alpha):
+                bend = 4 * alpha * (1 - alpha)
+                centre = interpolate(start.get_center(), dest.get_center(), alpha)
+                mob.become(start).scale(1 - 0.26 * bend)
+                mob.move_to(centre + UP * height * bend)
+
+            return UpdateFromAlphaFunc(source, move_term, run_time=1.2)
+
+        self.play(
+            swap_term(eq2[0], eq3[2], -0.46),
+            swap_term(eq2[2], eq3[0], 0.78),
+            FadeOut(eq2[1], run_time=0.35),
+            Succession(Wait(0.7), FadeIn(eq3[1], run_time=0.5))
+        )
+        self.remove(*eq2, eq3[1])
+        self.add(eq3)
+        self.wait(0.1)
+
+        # Multiply by the conjugate
+        product = (r'\bigg(', frac, '+', root, r'\bigg)',
+                   r'\bigg|\,', root, '-', frac, r'\,\bigg|')
+
+        def style_product(eq):
+            colour_terms(*eq[1:4])
+            colour_terms(eq[8], eq[7], eq[6])
+            VGroup(eq[5], eq[9]).set_color(col_op)
+            eq.set_z_index(4).move_to(target)
+            return SurroundingRectangle(eq, corner_radius=0.2, buff=0.3,
+                                        fill_color=BLACK, fill_opacity=0.6,
+                                        stroke_width=0).set_z_index(0)
+
+        eq4 = MathTex(*product, font_size=96, stroke_width=1.5)
+        box1 = style_product(eq4)
+
+        # Move each outline with its glyph as it fades into the box.
+        rhs = mh.eq_shadow(eq4[6:9].copy(), bg_stroke_width=10)
+        for part in rhs:
+            for glyph in part:
+                glyph[1].set_opacity(0)
+
+        self.play(
+            FadeIn(box1, run_time=1),
+            ReplacementTransform(eq3, rhs, run_time=1.5),
+            Succession(Wait(0.5), FadeIn(eq4[:5], eq4[5], eq4[9]))
+        )
+        self.remove(rhs, *eq4)
+        self.add(eq4)
+        self.wait(0.1)
+
+        # Difference of squares
+        eq5 = MathTex(*product, '=', r'\bigg|\,', '2', '-',
+                      r'\frac{p^2}{q^2}', r'\,\bigg|', font_size=80, stroke_width=1.5)
+        eq5.scale_to_fit_width(config.frame_width - 2.6)
+        box2 = style_product(eq5)
+        VGroup(eq5[11], eq5[14][2], eq5[15]).set_color(col_op)
+        sq = eq5[14]
+        VGroup(sq[0], sq[3]).set_color(col_x)
+        VGroup(sq[1], sq[4], eq5[12]).set_color(col_num)
+
+        # Merge the two copies of each term, leaving the product intact.
+        flying = VGroup()
+        destinations = VGroup()
+        for i, j in ((1, 3), (8, 6)):
+            flying.add(eq4[i].copy(), eq4[j][-1].copy())
+            destinations.add(VGroup(sq[0], sq[2], sq[3]).copy(), eq5[12][-1].copy())
+        flying.add(eq4[7].copy())
+        destinations.add(eq5[13].copy())
+        flying.set_z_index(6)
+        destinations.set_z_index(6)
+
+        self.play(
+            mh.rtransform(box1, box2, eq4, eq5[:10], run_time=1.2),
+            Succession(Wait(0.3), Transform(flying, destinations, run_time=1.2)),
+            *[Succession(Wait(0.3), FadeOut(eq4[i][:-1].copy().set_z_index(6),
+                         shift=mh.diff(eq4[i][-1], eq5[12]), run_time=1.2))
+              for i in (3, 6)],
+            Succession(Wait(0.7), FadeIn(eq5[10:12], eq5[15], run_time=0.8)),
+            Succession(Wait(1.1), FadeIn(sq[1], sq[4], run_time=0.4))
+        )
+        self.remove(flying, *eq5)
+        self.add(eq5)
+        self.wait(0.1)
+
+        # Put the difference over a common denominator
+        eq6 = MathTex(*product, '=', r'\frac{|2q^2-p^2|}{q^2}',
+                      font_size=eq5.font_size, stroke_width=1.5)
+        box3 = style_product(eq6)
+        VGroup(eq6, box3).shift(mh.diff(eq6[10], eq5[10]))
+        diff = eq6[11]
+        VGroup(diff[0], diff[7], diff[8]).set_color(col_op)
+        VGroup(diff[2], diff[5], diff[9]).set_color(col_x)
+        VGroup(diff[1], diff[3], diff[6], diff[10]).set_color(col_num)
+
+        self.play(
+            mh.rtransform(box2, box3, eq5[:11], eq6[:11],
+                          sq[:2], diff[5:7],
+                          eq5[12], diff[1], eq5[13], diff[4],
+                          sq[2], diff[8],
+                          sq[3:], diff[9:]),
+            mh.stretch_replace(eq5[11], diff[0], eq5[15], diff[7]),
+            ReplacementTransform(sq[3:].copy(), diff[2:4], path_arc=-PI/2),
+            run_time=1.5
+        )
+        self.wait(0.1)
+
+        # The numerator is the absolute value of a nonzero integer.
+        numerator = diff[:8]
+        circle = mh.circle_eq(numerator, color=RED, scale=0.55)
+        circle.stretch(1.16, 0).stretch(1.09, 1).shift(UP * 0.04).set_z_index(6)
+        self.play(Create(circle))
+        self.wait(0.1)
+
+        eq7 = MathTex(*product, r'\ge', r'\frac{1}{q^2}',
+                      font_size=eq6.font_size, stroke_width=1.5)
+        box4 = style_product(eq7)
+        eq7[10:].set_color(col_op)
+        eq7[11][2].set_color(col_x)
+        VGroup(eq7[11][0], eq7[11][3]).set_color(col_num)
+
+        one = eq7[11][0].copy().move_to(numerator)
+        ge = eq7[10].copy().move_to(eq6[10])
+        self.play(
+            FadeOut(numerator, eq6[10]),
+            Succession(Wait(0.3), FadeIn(one, ge, run_time=0.7))
+        )
+        self.wait(0.1)
+
+        # Re-centre and shorten the fraction bar.
+        self.play(
+            FadeOut(circle, shift=mh.diff(one, eq7[11][0]), run_time=1.2),
+            mh.rtransform(box3, box4, eq6[:10], eq7[:10],
+                          ge, eq7[10], one, eq7[11][0],
+                          diff[8:], eq7[11][1:], run_time=1.2)
+        )
+        self.wait(0.1)
+
+        # For close approximations, p/q < 2.
+        two = MathTex('2', font_size=eq7.font_size, stroke_width=1.5,
+                      color=col_num).set_z_index(4)
+        two.move_to(eq7[1][1])
+        self.play(FadeOut(eq7[1]), FadeIn(two))
+        self.wait(0.1)
+
+        # Divide by 2 + sqrt(2).
+        eq8 = MathTex(*product[5:], r'\ge', r'\frac{1}{(2+\sqrt{2})q^2}',
+                      font_size=eq7.font_size, stroke_width=1.5).set_z_index(4)
+        eq9 = MathTex(*product[5:], r'\ge', r'\frac{c}{q^2}',
+                      font_size=eq7.font_size, stroke_width=1.5).set_z_index(4)
+        boxes = []
+        for eq in (eq8, eq9):
+            eq.move_to(target)
+            VGroup(eq[0], eq[4], eq[5], eq[6][1]).set_color(col_op)
+            colour_terms(eq[3], eq[2], eq[1])
+            eq[6][-2].set_color(col_x)
+            eq[6][-1].set_color(col_num)
+            boxes.append(SurroundingRectangle(eq, corner_radius=0.2, buff=0.3,
+                                              fill_color=BLACK, fill_opacity=0.6,
+                                              stroke_width=0).set_z_index(0))
+        box5, box6 = boxes
+        f = eq8[6]
+        f[5:7].set_color(col_op)
+        VGroup(f[0], f[3], f[7]).set_color(col_num)
+        eq9[6][0].set_color(col_var)
+
+        # Divide in one continuous sweep.
+        arc = 1.05
+        start_box = box4.copy()
+
+        def resize_box(mob, alpha):
+            extra = 4 * alpha * (1 - alpha)
+            mob.interpolate(start_box, box5, alpha)
+            mob.stretch_to_fit_height(mob.height + 1.1 * extra)
+            mob.shift(DOWN * 0.19 * extra)
+
+        self.play(
+            UpdateFromAlphaFunc(box4, resize_box),
+            mh.rtransform(eq7[5:11], eq8[:6], path_arc=0.95),
+            mh.rtransform(eq7[11][:2], f[:2], eq7[11][2:], f[-2:]),
+            mh.rtransform(two[0][0], f[3], eq7[2][0], f[4],
+                          eq7[3], f[5:8], path_arc=arc),
+            mh.stretch_replace(eq7[0], f[2], eq7[4], f[8], path_arc=arc),
+            run_time=1.5
+        )
+        self.remove(box4)
+        self.add(box5)
+        self.wait(0.1)
+
+        # Absorb the constant into c.
+        self.play(
+            FadeOut(f[2:9]),
+            Succession(Wait(0.3),
+                       mh.rtransform(box5, box6, eq8[:6], eq9[:6],
+                                     f[1], eq9[6][1], f[-2:], eq9[6][2:],
+                                     run_time=1.2)),
+            *mh.fade_replace(f[0], eq9[6][0], run_time=1.5)
+        )
+        self.wait(1)
