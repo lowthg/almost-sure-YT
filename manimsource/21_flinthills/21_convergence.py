@@ -1014,9 +1014,9 @@ class SqrtTwo(ConvergenceFH):
         eq1.move_to(DOWN * config.frame_height / 4)
         eq1 = mh.eq_shadow(eq1, bg_stroke_width=14)
         target = eq1.get_center()
-        eq1.shift(LEFT * (config.frame_x_radius + eq1.width / 2 + 0.2))
+        eq1.shift(RIGHT * (config.frame_x_radius + eq1.width / 2 + 0.2))
         self.add(eq1)
-        self.play(eq1.animate.move_to(target + RIGHT * 0.38),
+        self.play(eq1.animate.move_to(target + LEFT * 0.38),
                   rate_func=mh.rate_func_quad(0.1, 0.45), run_time=0.6)
         self.play(eq1.animate.move_to(target), run_time=0.27)
         self.wait(1)
@@ -1063,19 +1063,18 @@ class SqrtTwo(ConvergenceFH):
         self.play(
             swap_term(eq2[0], eq3[2], -0.46),
             swap_term(eq2[2], eq3[0], 0.78),
-            FadeOut(eq2[1], run_time=0.35),
-            Succession(Wait(0.7), FadeIn(eq3[1], run_time=0.5))
+            Transform(eq2[1], eq3[1], run_time=1.2)
         )
-        self.remove(*eq2, eq3[1])
+        self.remove(*eq2)
         self.add(eq3)
         self.wait(0.1)
 
         # Multiply by the conjugate
-        product = (r'\bigg(', frac, '+', root, r'\bigg)',
+        product = (r'\bigg(', root, '+', frac, r'\bigg)',
                    r'\bigg|\,', root, '-', frac, r'\,\bigg|')
 
         def style_product(eq):
-            colour_terms(*eq[1:4])
+            colour_terms(eq[3], eq[2], eq[1])
             colour_terms(eq[8], eq[7], eq[6])
             VGroup(eq[5], eq[9]).set_color(col_op)
             eq.set_z_index(4).move_to(target)
@@ -1114,7 +1113,7 @@ class SqrtTwo(ConvergenceFH):
         # Merge the two copies of each term, leaving the product intact.
         flying = VGroup()
         destinations = VGroup()
-        for i, j in ((1, 3), (8, 6)):
+        for i, j in ((3, 1), (8, 6)):
             flying.add(eq4[i].copy(), eq4[j][-1].copy())
             destinations.add(VGroup(sq[0], sq[2], sq[3]).copy(), eq5[12][-1].copy())
         flying.add(eq4[7].copy())
@@ -1127,7 +1126,7 @@ class SqrtTwo(ConvergenceFH):
             Succession(Wait(0.3), Transform(flying, destinations, run_time=1.2)),
             *[Succession(Wait(0.3), FadeOut(eq4[i][:-1].copy().set_z_index(6),
                          shift=mh.diff(eq4[i][-1], eq5[12]), run_time=1.2))
-              for i in (3, 6)],
+              for i in (1, 6)],
             Succession(Wait(0.7), FadeIn(eq5[10:12], eq5[15], run_time=0.8)),
             Succession(Wait(1.1), FadeIn(sq[1], sq[4], run_time=0.4))
         )
@@ -1161,13 +1160,13 @@ class SqrtTwo(ConvergenceFH):
         numerator = diff[:8]
         circle = mh.circle_eq(numerator, color=RED, scale=0.55)
         circle.stretch(1.16, 0).stretch(1.09, 1).shift(UP * 0.04).set_z_index(6)
-        self.play(Create(circle))
+        self.play(Create(circle, rate_func=linear, run_time=0.6))
         self.wait(0.1)
 
         eq7 = MathTex(*product, r'\ge', r'\frac{1}{q^2}',
                       font_size=eq6.font_size, stroke_width=1.5)
         box4 = style_product(eq7)
-        eq7[10:].set_color(col_op)
+        eq7[11][1].set_color(col_op)
         eq7[11][2].set_color(col_x)
         VGroup(eq7[11][0], eq7[11][3]).set_color(col_num)
 
@@ -1188,22 +1187,34 @@ class SqrtTwo(ConvergenceFH):
         )
         self.wait(0.1)
 
+        bound_circle = mh.circle_eq(eq7[11], color=RED, scale=0.75)
+        bound_circle.set_z_index(6)
+        bound_label = Tex(r"\sf arithmetic lower bound", font_size=55,
+                          stroke_width=1.5, color=RED)
+        bound_label = mh.eq_shadow(bound_label)
+        bound_label.next_to(bound_circle, UP, buff=0.15)
+        self.play(Create(bound_circle, rate_func=linear, run_time=0.6),
+                  FadeIn(bound_label))
+        self.wait(0.6)
+        self.play(FadeOut(bound_circle, bound_label), run_time=0.5)
+        self.wait(0.1)
+
         # For close approximations, p/q < 2.
         two = MathTex('2', font_size=eq7.font_size, stroke_width=1.5,
                       color=col_num).set_z_index(4)
-        two.move_to(eq7[1][1])
-        self.play(FadeOut(eq7[1]), FadeIn(two))
+        two.move_to(eq7[3][1])
+        self.play(FadeOut(eq7[3]), FadeIn(two))
         self.wait(0.1)
 
-        # Divide by 2 + sqrt(2).
-        eq8 = MathTex(*product[5:], r'\ge', r'\frac{1}{(2+\sqrt{2})q^2}',
+        # Divide by sqrt(2) + 2.
+        eq8 = MathTex(*product[5:], r'\ge', r'\frac{1}{(\sqrt{2}+2)q^2}',
                       font_size=eq7.font_size, stroke_width=1.5).set_z_index(4)
         eq9 = MathTex(*product[5:], r'\ge', r'\frac{c}{q^2}',
                       font_size=eq7.font_size, stroke_width=1.5).set_z_index(4)
         boxes = []
         for eq in (eq8, eq9):
             eq.move_to(target)
-            VGroup(eq[0], eq[4], eq[5], eq[6][1]).set_color(col_op)
+            VGroup(eq[0], eq[4], eq[6][1]).set_color(col_op)
             colour_terms(eq[3], eq[2], eq[1])
             eq[6][-2].set_color(col_x)
             eq[6][-1].set_color(col_num)
@@ -1212,8 +1223,8 @@ class SqrtTwo(ConvergenceFH):
                                               stroke_width=0).set_z_index(0))
         box5, box6 = boxes
         f = eq8[6]
-        f[5:7].set_color(col_op)
-        VGroup(f[0], f[3], f[7]).set_color(col_num)
+        f[3:5].set_color(col_op)
+        VGroup(f[0], f[5], f[7]).set_color(col_num)
         eq9[6][0].set_color(col_var)
 
         # Divide in one continuous sweep.
@@ -1230,8 +1241,8 @@ class SqrtTwo(ConvergenceFH):
             UpdateFromAlphaFunc(box4, resize_box),
             mh.rtransform(eq7[5:11], eq8[:6], path_arc=0.95),
             mh.rtransform(eq7[11][:2], f[:2], eq7[11][2:], f[-2:]),
-            mh.rtransform(two[0][0], f[3], eq7[2][0], f[4],
-                          eq7[3], f[5:8], path_arc=arc),
+            mh.rtransform(eq7[1], f[3:6], eq7[2][0], f[6],
+                          two[0][0], f[7], path_arc=arc),
             mh.stretch_replace(eq7[0], f[2], eq7[4], f[8], path_arc=arc),
             run_time=1.5
         )
@@ -1249,3 +1260,120 @@ class SqrtTwo(ConvergenceFH):
             *mh.fade_replace(f[0], eq9[6][0], run_time=1.5)
         )
         self.wait(1)
+
+
+class AlgebraicMeasures(ConvergenceFH):
+    def construct(self):
+        font_size = 90
+        eq1 = MathTex(r'\mu', r'\big(', r'\sqrt{2}', r'\,\big)', '=', '2',
+                      font_size=font_size, stroke_width=1.5)
+        eq2 = MathTex(r'\mu', r'\big(', r'\sqrt[3]{2}', r'\,\big)', '=', '{}?',
+                      font_size=font_size, stroke_width=1.5)
+
+        for eq in (eq1, eq2):
+            eq[0].set_color(col_irr)
+            eq[2][:-1].set_color(col_op)
+            eq[2][-1].set_color(col_num)
+        eq1[5].set_color(col_num)
+        eq2[2][0].set_color(col_num)
+        eq2[5].set_color(RED)
+
+        eq1.to_edge(DOWN, buff=1.4)
+        mh.align_sub(eq2, eq2[4], eq1[4], coor_mask=UP)
+
+        eq1 = mh.eq_shadow(eq1, bg_stroke_width=7)
+        eq2 = mh.eq_shadow(eq2, bg_stroke_width=7)
+
+        self.add(eq1)
+        self.play(
+            mh.rtransform(eq1[:2], eq2[:2], eq1[2], eq2[2][1:],
+                          eq1[3:5], eq2[3:5]),
+            *mh.fade_replace(eq1[5], eq2[5]),
+            FadeIn(eq2[2][0], shift=mh.diff(eq1[2][0], eq2[2][1])),
+            run_time=1.2
+        )
+        self.wait(0.1)
+
+        eq3 = MathTex(r'\mu', '(', 'a', ')', '=', '{}?',
+                      font_size=font_size, stroke_width=1.5)
+        eq3[0].set_color(col_irr)
+        eq3[2].set_color(col_p)
+        eq3[5].set_color(RED)
+        mh.align_sub(eq3, eq3[4], eq2[4], coor_mask=UP)
+
+        polynomial = MathTex(r'c_0', '+', r'c_1a', '+', r'\cdots', '+',
+                             r'c_{d-1}a^{d-1}', '+', r'c_da^d', '=', '0',
+                             font_size=70, stroke_width=1.5).set_z_index(4)
+        VGroup(polynomial[0][0], polynomial[2][0],
+               polynomial[6][0], polynomial[8][0]).set_color(col_var)
+        VGroup(polynomial[2][2], polynomial[6][4], polynomial[8][2]).set_color(col_p)
+        VGroup(polynomial[0][1], polynomial[2][1], polynomial[6][3],
+               polynomial[6][7], polynomial[10]).set_color(col_num)
+        VGroup(polynomial[6][1], polynomial[6][5],
+               polynomial[8][1], polynomial[8][3]).set_color(col_irr)
+
+        box = SurroundingRectangle(polynomial, corner_radius=0.2, buff=0.24,
+                                   fill_color=BLACK, fill_opacity=0.6,
+                                   stroke_width=0).set_z_index(0)
+        panel = VGroup(box, polynomial).to_edge(DOWN, buff=0.6)
+        lift = UP * max(0, box.get_top()[1] + 0.3 - eq3.get_bottom()[1])
+        eq3 = mh.eq_shadow(eq3, bg_stroke_width=7)
+
+        self.play(
+            mh.rtransform(eq2[:2], eq3[:2], eq2[3:], eq3[3:]),
+            *mh.fade_replace(eq2[2], eq3[2]),
+            run_time=1.2
+        )
+        self.remove(*eq3)
+        self.add(eq3)
+        self.wait(0.1)
+        self.play(eq3.animate.shift(lift), FadeIn(panel))
+        self.wait(0.1)
+
+        eq4 = MathTex(r'\mu', '(', 'a', ')', r'\le', 'd',
+                      font_size=font_size, stroke_width=1.5)
+        VGroup(eq4[0], eq4[5]).set_color(col_irr)
+        eq4[2].set_color(col_p)
+        mh.align_sub(eq4, eq4[4], eq3[4], coor_mask=UP)
+        eq4 = mh.eq_shadow(eq4, bg_stroke_width=7)
+
+        degree = polynomial[8][3]
+        degree_copy = mh.eq_shadow(VGroup(VGroup(degree.copy())),
+                                   bg_stroke_width=0)[0]
+        self.play(
+            FadeOut(eq3[:5]), FadeIn(eq4[:5]),
+            FadeOut(eq3[5]),
+            ReplacementTransform(degree_copy, eq4[5], path_arc=PI / 6),
+            run_time=1.2
+        )
+        self.wait(0.1)
+
+        eq5 = MathTex(r'\mu', '(', 'a', ')', '=', '2',
+                      font_size=font_size, stroke_width=1.5)
+        eq5[0].set_color(col_irr)
+        eq5[2].set_color(col_p)
+        eq5[5].set_color(col_num)
+        mh.align_sub(eq5, eq5[0], eq4[0][0][0])
+        eq5 = mh.eq_shadow(eq5, bg_stroke_width=7)
+
+        self.play(
+            mh.rtransform(eq4[:4], eq5[:4]),
+            *mh.fade_replace(eq4[4], eq5[4]),
+            *mh.fade_replace(eq4[5], eq5[5]),
+        )
+        self.wait(1)
+
+class Roth(ConvergenceFH):
+    def construct(self):
+        MathTex.set_default(font_size=70, stroke_width=1.5)
+        txt1 = Tex(r'\sf Thue\,-Siegel-Roth', stroke_width=2.5, color=col_txt)
+        txt2 = Tex(r'\sf Every irrational algebraic number',
+                   r'has irrationality measure $2$', color=WHITE*0.8)
+        txt2[1].next_to(txt2[0], DOWN, buff=0.2).align_to(txt2[0], LEFT)
+        txt2.next_to(txt1, DOWN, buff=0.3)
+        txt2[1][-1].set_color(col_num)
+        rect = SurroundingRectangle(VGroup(txt1, txt2).set_z_index(1), fill_color=BLACK, fill_opacity=0.6, stroke_color=RED,
+                                    stroke_width=8, buff=0.3, corner_radius=0.2)
+        gp = VGroup(txt1, txt2, rect)
+        gp.move_to(ORIGIN).to_edge(DOWN, buff=0.4)
+        self.add(gp)
