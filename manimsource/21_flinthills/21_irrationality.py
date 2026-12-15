@@ -647,9 +647,9 @@ class IrrationalityOnePf(Irrationality):
         eq5 = VGroup(eq5[0][:i], eq5[0][i:-i], eq5[0][-i:], *eq5[1:])
 
         mh.rtransform.copy_colors = True
-        VGroup(eq1[0], eq2[1][-3::2], eq2[5][-3::2], txt1[1][1], txt1[-1]).set_color(col_x)
-        VGroup(eq1[2][::2]).set_color(col_p)
-        VGroup(eq1[2][1], eq2[::2], eq2[1][-2], eq2[5][-2]).set_color(col_op)
+        VGroup(eq2[1][-3::2], eq2[5][-3::2], txt1[1][1], txt1[-1]).set_color(col_x)
+        VGroup(eq1[0], eq1[2][::2]).set_color(col_p)
+        VGroup(eq1[2][1], eq2[::2], eq2[1][-2], eq2[5][-2], txt1[1][:3:2]).set_color(col_op)
         VGroup(txt1[1][-1]).set_color(col_num)
         txt1[2].set_color(WHITE*0.8)
 
@@ -1290,7 +1290,7 @@ class IrrationalityAA(Irrationality):
         VGroup(eq1[0], txt2[1]).set_color(col_p)
         VGroup(eq1[1]).set_color(col_txt)
         VGroup(eq1[2][1::2], eq8[0][0], eq8[2][0], eq8[4][0],
-               eq8[2][2], eq8[4][2], eq9[0][-1], eq11[2][5], eq12[2][5], eq13[2][5], eq1[2][0]).set_color(col_num)
+               eq8[2][2], eq8[4][2], eq9[0][-1], eq11[2][5], eq12[2][5], eq13[2][5]).set_color(col_num)
         VGroup(eq8[0][1], eq8[2][1], eq8[4][1], eq9[0][1],
                eq11[2][4], eq12[2][4], eq13[2][4]).set_color(col_op)
         VGroup(eq8[0][-1], eq8[2][-1], eq8[4][-1], eq8[2][3], eq8[4][3]).set_color(col_irr)
