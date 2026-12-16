@@ -1202,7 +1202,7 @@ class SqrtTwo(ConvergenceFH):
         # For close approximations, p/q < 2.
         two = MathTex('2', font_size=eq7.font_size, stroke_width=1.5,
                       color=col_num).set_z_index(4)
-        two.move_to(eq7[3][1])
+        two.move_to(eq7[3][1]).move_to(eq7[1][-1], coor_mask=UP)
         self.play(FadeOut(eq7[3]), FadeIn(two))
         self.wait(0.1)
 
@@ -1321,7 +1321,7 @@ class AlgebraicMeasures(ConvergenceFH):
 
         self.play(
             mh.rtransform(eq2[:2], eq3[:2], eq2[3:], eq3[3:]),
-            *mh.fade_replace(eq2[2], eq3[2]),
+            mh.fade_replace(eq2[2], eq3[2], coor_mask=RIGHT),
             run_time=1.2
         )
         self.remove(*eq3)
@@ -1354,12 +1354,25 @@ class AlgebraicMeasures(ConvergenceFH):
         eq5[2].set_color(col_p)
         eq5[5].set_color(col_num)
         mh.align_sub(eq5, eq5[0], eq4[0][0][0])
+        eq5_1 = MathTex(r'<', r'{}-{}', font_size=font_size, stroke_width=1.5)
+        eq5_1[0].move_to(eq4[4], aligned_edge=UR)
+        eq5_1[1].move_to(eq4[4], aligned_edge=DR)
+        eq5_1 = mh.eq_shadow(eq5_1, bg_stroke_width=7)
+        eq5_2 = MathTex(r'{}-{}', font_size=font_size, stroke_width=1.5)
+        eq5_2[0].move_to(eq5[4], aligned_edge=UR)
+        eq5_2 = mh.eq_shadow(eq5_2, bg_stroke_width=7)
         eq5 = mh.eq_shadow(eq5, bg_stroke_width=7)
+
+        self.remove(eq4[4])
+        self.add(eq5_1)
+
 
         self.play(
             mh.rtransform(eq4[:4], eq5[:4]),
-            *mh.fade_replace(eq4[4], eq5[4]),
-            *mh.fade_replace(eq4[5], eq5[5]),
+            # mh.fade_replace(eq5_1, eq5[4]),
+            eq5_1[1].animate.move_to(eq5[4], aligned_edge=DR),
+            mh.fade_replace(eq5_1[0], eq5_2[0]),
+            mh.fade_replace(eq4[5], eq5[5]),
         )
         self.wait(1)
 
