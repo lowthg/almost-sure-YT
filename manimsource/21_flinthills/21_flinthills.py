@@ -1963,6 +1963,74 @@ class Sum355(IntroSum):
         self.wait()
 
 
+class SumSeriesTransition(IntroSum):
+    bgcol = BLACK
+    def construct(self):
+
+        ax = Axes(x_range=[0, 1.05], x_length=10, y_length=4, y_range=[0, 1.1], axis_config={
+            'stroke_width': 6, 'color': WHITE, 'include_ticks': False, 'include_tip': False,
+            "tip_width": 0.5 * DEFAULT_ARROW_TIP_LENGTH,
+            "tip_height": 0.5 * DEFAULT_ARROW_TIP_LENGTH,
+        }).set_z_index(1)
+        ax.to_edge(DOWN, buff=0.6)
+
+        n = 6600 # by this point, converged to with 1/2 pixel (0.03) and correct to 2dp = 30.31
+        nvec = np.linspace(1., n, n)
+        svec = np.sin(nvec)
+        termvec = 1. / (nvec ** 3 * svec * svec)
+        sumvec = np.cumsum(termvec)
+
+        nvec = np.concatenate(([0.], nvec))
+        sumvec = np.concatenate(([0.], sumvec))
+
+        self.add(ax.x_axis)
+
+
+        xval = ValueTracker(0.)
+
+        xmax = 600
+        xmin = 260
+
+        def get_plt():
+            x0 = xval.get_value()
+            x1 = np.exp(x0 * np.log(xmax/xmin))*xmin
+            xvec = np.linspace(0.99, x1, 1000)
+            yvec = sumvec[xvec.astype(int)]
+            n1 = int(x1)
+            n2 = int(x1*1.2) + 1
+            y1 = sum(sumvec[n1:n2])/(n2-n1)
+            plt = ax.plot_line_graph(xvec/x1, yvec/y1, stroke_width=8, add_vertex_dots=False,
+                                     stroke_color=BLUE).set_z_index(1)
+            plt2 = ax.plot_line_graph(np.concatenate((xvec/x1, [1.])),
+                                      np.concatenate((yvec/y1, [0.])), stroke_width=0, add_vertex_dots=False,
+                                      stroke_opacity=0, fill_color=BLUE*0.5, fill_opacity=1)
+            return VGroup(plt, plt2)
+
+        plt = always_redraw(get_plt)
+        self.add(plt)
+        self.play(xval.animate.set_value(1), rate_func=mh.rate_func_quad(0, 0.3), run_time=4.)
+
+class RandomTransition(Scene):
+    def construct(self):
+        r = 2
+        c = mh.pos(DOWN) + (r+0.5) * UP
+        circ = Circle(radius=r, color=WHITE).move_to(c)
+
+        self.add(circ)
+        theta = TAU*(-1+np.sqrt(5))/2
+
+        dot = Dot(radius=0.2, color=BLUE).set_z_index(2)
+        dot.move_to(c+r*DOWN)
+        dot2 = Dot(radius=0.1, color=RED).set_z_index(1)
+
+        for _ in range(30):
+            self.add(dot2.copy().move_to(dot))
+            dot.rotate(theta, about_point=c)
+        theta *= 0.25
+        for _ in range(10):
+            self.add(dot2.copy().move_to(dot))
+            self.play(Rotate(dot, angle=theta, about_point=c), run_time=0.6)
+
 if __name__ == "__main__":
     n = 1_000_000
     xvec = np.linspace(1., n, n)
