@@ -2206,22 +2206,32 @@ class PiProof(ConvergenceFH):
         dots = MathTex(r'\cdots', font_size=72, stroke_width=1.5)
         approximations = VGroup(approximation('1'), dots, approximation('m')).arrange(RIGHT, buff=0.55)
         approximations.scale_to_fit_width(config.frame_width * 0.78).set_y(-1.05)
-        self.play(bounds.animate.shift(UP * 0.95),
-                  Succession(Wait(0.25), FadeIn(approximations)), run_time=1.25)
-        self.wait(0.1)
-
         exponent = MathTex('r', '>', '2', font_size=80, stroke_width=1.5)
         exponent[0].set_color(col_irr)
         exponent[2].set_color(col_num)
         exponent.next_to(approximations, DOWN, buff=0.45)
+
+        growth = MathTex('(', r'\textsf{fast growth:}\;', 'q_1', r'\ll', 'q_2', r'\ll',
+                         'q_3', r'\ll', r'\cdots', ')', font_size=70, stroke_width=1.5)
+        growth[1].set_color(col_txt)
+        for term in growth[2:7:2]:
+            term[0].set_color(col_p)
+            term[1].set_color(col_num)
+        growth.move_to(exponent)
+
+        self.play(bounds.animate.shift(UP * 0.95),
+                  Succession(Wait(0.25), FadeIn(approximations)), run_time=1.25)
+        self.wait(0.1)
         self.play(FadeIn(exponent))
+        self.wait(0.1)
+        self.play(FadeOut(exponent), FadeIn(growth))
         self.wait(0.1)
 
         less = MathTex('<', font_size=ge.font_size, stroke_width=1.5).move_to(approximations)
         upper_copy = upper.copy().next_to(less, LEFT, buff=0.35)
         lower_copy = lower.copy().next_to(less, RIGHT, buff=0.35)
         self.play(
-            FadeOut(approximations, run_time=0.8),
+            FadeOut(approximations, growth, run_time=0.8),
             ReplacementTransform(upper.copy(), upper_copy, run_time=1.2),
             ReplacementTransform(lower.copy(), lower_copy, run_time=1.2),
             Succession(Wait(0.55), FadeIn(less, run_time=0.65))
@@ -2234,7 +2244,66 @@ class PiProof(ConvergenceFH):
         conclusion[2].set_color(col_pi)
         conclusion[5].set_color(col_num)
         conclusion.set_y(comparison.get_y())
-        self.play(FadeOut(comparison, run_time=0.8))
+        self.play(FadeOut(upper_copy, lower_copy, less, run_time=0.8))
         self.wait(0.1)
         self.play(FadeIn(conclusion, run_time=0.9))
+        self.wait()
+
+
+class IneffectiveBound(ConvergenceFH):
+    def construct(self):
+        MathTex.set_default(font_size=80, stroke_width=1.5)
+        eq1 = MathTex(r'\left\lvert\pi-\frac{p}{q}\right\rvert', r'<', r'\frac1{q^{\frac52} }').set_z_index(2)
+        i = 4
+        eq1 = VGroup(eq1[0][:i], eq1[0][i:-i], eq1[0][-i:], *eq1[1:])
+        txt1 = Tex(r'\sf finitely often', color=col_txt, font_size=80)
+        txt2 = Tex(r'\sf but could happen ', r'1000', r's of times', color=col_txt)
+        eq2 = MathTex(r'\frac1{n^3\sin^2 n}', r'>', r'1').set_z_index(2)
+        txt3 = Tex(r'\sf for ', r'$n_1 \ll n_2 \ll n_3 \ll n_4 \ll \cdots$')
+        eq3 = MathTex(r'\sum_{n=1}^\infty', r'\frac1{n^3\sin^2 n}', r'\approx', r'30.31').set_z_index(2)
+        eq4 = MathTex(r'{}\approx{}', r'?', color=RED).set_z_index(2)
+        VGroup(eq1[0], eq1[2], eq1[4][1], eq1[4][-2],
+               eq2[0][1], eq3[0][1]).set_color(col_op)
+        VGroup(eq1[1][0]).set_color(col_pi)
+        VGroup(eq1[1][2::2], eq1[4][-4], eq2[0][2], eq2[0][-1],
+               txt3[1][0:-3:3], eq3[0][2]).set_color(col_x)
+        VGroup(eq1[4][-3::2], eq1[4][0], eq2[0][0], eq2[0][3], eq2[0][7], eq2[2],
+               txt3[1][1:-3:3], eq3[0][-1], eq3[3]).set_color(col_num)
+        txt3[0].set_color(col_txt)
+        eq2[0][4:7].set_color(col_trig)
+        eq3[0][0].set_color(col_special)
+
+        eq1.to_edge(DOWN, buff=1.)
+        txt1.next_to(eq1, UP, buff=0.)
+        mh.align_sub(txt2, txt2[0][0], txt1[0][0], coor_mask=UP)
+        # eq2.move_to(eq1, coor_mask=UP)
+        eq2.next_to(txt2, DOWN, buff=0.1)
+        txt3.to_edge(DOWN, buff=0.4)
+        mh.align_sub(eq3, eq3[1], eq2[0], coor_mask=UP)
+        mh.align_sub(eq4, eq4[0], eq3[2])
+        eq4[1].move_to(eq3[3], coor_mask=RIGHT)
+        rect = SurroundingRectangle(eq1, stroke_width=0, stroke_opacity=0,
+                                    fill_color=BLACK, fill_opacity=0.6, corner_radius=0.2,
+                                    buff=0.2)
+        rect2 = SurroundingRectangle(eq3, stroke_width=0, stroke_opacity=0,
+                                    fill_color=BLACK, fill_opacity=0.6, corner_radius=0.2,
+                                    buff=0.2)
+        txt1 = mh.eq_shadow(txt1)
+        txt2 = mh.eq_shadow(txt2)
+        txt3 = mh.eq_shadow(txt3)
+        self.add(rect, eq1)
+        self.play(FadeIn(txt1))
+        self.wait(0.1)
+        self.play(FadeOut(txt1), FadeIn(txt2))
+        self.play(FadeOut(eq1), FadeIn(eq2))
+        self.play(FadeIn(txt3))
+        self.wait(0.1)
+        self.play(FadeOut(txt2, txt3),
+                  mh.rtransform(eq2[0], eq3[1], rect, rect2, copy_colors=True),
+                  mh.fade_replace(eq2[1], eq3[2]),
+                  FadeOut(eq2[2]),
+                  Succession(Wait(0.3), FadeIn(eq3[0], eq3[3])))
+        self.wait(0.1)
+        self.play(FadeOut(eq3[3]), FadeIn(eq4[1]))
+
         self.wait()
